@@ -65,7 +65,7 @@ function fitToFrame(win: Playable, areas: Area[]) {
   if (!main || !areas.length) return;
   let area = union(areas);
   if (area.bottom - area.top > win.innerHeight * SKIP_FIT_PAGES) return;
-  const firstOnly = areas.length > 1 && area.bottom - area.top > win.innerHeight * FILL;
+  const firstOnly = areas.length > 1 && (main.dataset.thumbnail === "first" || area.bottom - area.top > win.innerHeight * FILL);
   if (firstOnly) area = areas[0];
   const { left, right, top, bottom } = area;
   const zoom = Math.min(MAX_ZOOM, (win.innerWidth * FILL) / (right - left), (win.innerHeight * FILL) / (bottom - top));

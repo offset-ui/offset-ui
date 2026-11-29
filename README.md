@@ -23,6 +23,7 @@ Every component is a single file with typed props, sensible defaults, keyboard a
 
 | Component | What it does |
 | --- | --- |
+| Knit Image Preview | An image generation loader that knits a cross-stitch fabric, then unravels to reveal the image |
 | Hanging Profile Cards | Profile cards on a real physics rope that you can drag and swing |
 | Imposter Captcha | A whack-the-imposter verification game with a collapsing-keys reveal |
 | Memory Camera | A retro camera that prints stamp-cutout memories, with cursor tilt |

@@ -19,6 +19,37 @@ export type NavItem = Pick<ComponentEntry, "slug" | "name" | "description" | "ca
 
 const ENTRIES: Entry[] = [
   {
+    slug: "knit-image-preview",
+    category: "Playful",
+    name: "Knit Image Preview",
+    description: "A winter loading card for AI image generation. Needles knit winter bands from the bottom up as progress arrives, then the stitches take on the colours of your picture and sharpen into it.",
+    propDocs: {
+      status: "Where the generation is: idle, generating, completed or error.",
+      progress: "Real progress from 0 to 100. Leave it out when your API reports none; the fabric then knits slowly and never claims a percentage.",
+      image: "URL of the generated image. It can arrive only at completion.",
+      alt: "Description of the generated image.",
+      prompt: "The prompt, shown under the stage name.",
+      showStatus: "Show the stage name, progress and prompt under the card. Turn off for grids.",
+      colors: "Embroidery thread and fabric colours.",
+      yarn: "Colour of the stitches and the yarn.",
+      linen: "Colour of the fabric.",
+      aspectRatio: "Shape of the card, as a CSS aspect ratio.",
+      className: "Extra classes for the card, for example to set a maximum width.",
+      onRetry: "Shows a Try again button in the error state and is called when it is pressed.",
+    },
+    usage: `import { KnitImagePreview } from "@/components/ui/knit-image-preview";
+
+<KnitImagePreview
+  status={status}
+  progress={progress}
+  image={imageUrl}
+  alt={prompt}
+  prompt={prompt}
+  onRetry={generate}
+/>`,
+    notes: ["Set status to \"completed\" and pass image when generation ends; the final reveal starts once the image has loaded.", "Mounting with status \"completed\" shows the image at once.", "To stitch the picture itself, the image server must allow cross-origin requests (CORS). Without it the fabric unravels to reveal the image instead."],
+  },
+  {
     slug: "hanging-profile-cards",
     category: "Playful",
     name: "Hanging Profile Cards",
