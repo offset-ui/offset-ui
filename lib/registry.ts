@@ -23,7 +23,6 @@ const ENTRIES: Entry[] = [
     category: "Playful",
     name: "Hanging Profile Cards",
     description: "Profile cards hanging from a real physics rope. Brush a card and it sways, tilts towards your cursor and catches a holographic sheen. Drag one and the rope bends, the neighbours sway, and it swings back to rest.",
-    isNew: true,
     dependencies: ["matter-js"],
     propDocs: {
       cards: "Up to six profiles, each with a name, a role and optionally an image URL and a profile link.",
@@ -48,45 +47,11 @@ const ENTRIES: Entry[] = [
     notes: ["Needs the matter-js physics engine. TypeScript projects also need npm install -D @types/matter-js.", "Without an image, each card shows a simple generated portrait."],
   },
   {
-    slug: "imposter-captcha",
-    category: "Forms & Inputs",
-    name: "Imposter Captcha",
-    description: "A whack-the-imposter verification game: catch the imposters before the timer runs out, then watch the keys collapse into a verified reveal.",
-    assets: true,
-    isNew: true,
-    propDocs: {
-      target: "Imposters to catch.",
-      duration: "Seconds on the clock. 0 means untimed.",
-      difficulty: "How fast imposters pop up and hide.",
-      scale: "Card size. 1 is 582px wide; it also shrinks to fit its container.",
-      colors: "Card and button colours.",
-      surface: "Card background.",
-      accent: "Background of the counter pill and the Retry button.",
-      text: "Replace the headline, subtitle and button labels.",
-      assetPath: "Folder in /public that holds the artwork.",
-      onSuccess: "Called when every imposter is caught.",
-      onFail: "Called when time runs out, with the number missed.",
-      onRetry: "Called when the player presses Retry.",
-      className: "Extra classes for the outer wrapper.",
-    },
-    usage: `import { ImposterCaptcha } from "@/components/ui/imposter-captcha";
-
-<ImposterCaptcha
-  target={5}
-  duration={10}
-  difficulty="normal"
-  onSuccess={() => setVerified(true)}
-  onFail={(missed) => console.log(missed)}
-/>`,
-    notes: ["Uses the font of the page it is in.", "Set duration={0} for an untimed round (accessibility option)."],
-  },
-  {
     slug: "memory-camera",
     category: "Playful",
     name: "Memory Camera",
     description: "A retro camera that prints a stamp-cutout memory on every shutter tap, with a flash, recoil, cursor tilt and a scrapbook row.",
     assets: true,
-    isNew: true,
     propDocs: {
       images: "Up to five image URLs. Without it, a set of flower placeholders is used.",
       scale: "Overall size. 1 is the 735px design frame.",
@@ -124,7 +89,6 @@ const ENTRIES: Entry[] = [
       ariaLabel: "Accessible name of the list.",
       onCheckedChange: "Called with the full list of checked ids.",
     },
-    isNew: true,
     usage: `import { Checklist } from "@/components/ui/checklist";
 
 <Checklist
@@ -137,28 +101,29 @@ const ENTRIES: Entry[] = [
     notes: ["Emoji use your system emoji font; set a font-family on a parent to use another, such as Noto Color Emoji."],
   },
   {
-    slug: "proximity-scroll-indicator",
-    category: "Navigation",
-    name: "Proximity Scroll Indicator",
-    description: "A tiny progress ring that expands into a section navigator, with a hover zoom that follows the cursor.",
+    slug: "grab-toggle",
+    category: "Forms & Inputs",
+    name: "Grab Toggle",
+    description: "A switch where a cartoon hand reaches in, grabs the knob and drags it across.",
     propDocs: {
-      sections: "The headings to track, each with the id of an element on the page and a label.",
-      colors: "Card and ring colours; the track and text colours are derived.",
-      surface: "Card background.",
-      progress: "Colour of the progress ring and the active heading line.",
-      position: "Pin it to the top or the bottom of the screen.",
-      className: "Extra classes for the fixed wrapper, for example to move it sideways.",
+      size: "Small, medium or large.",
+      checked: "Controlled value. Leave it out to let the switch manage itself.",
+      defaultChecked: "Starting position when uncontrolled.",
+      disabled: "Dims the switch and blocks clicks.",
+      colors: "Track, knob, hand and sleeve colours; the shading is derived.",
+      track: "Track colour when off.",
+      trackOn: "Track colour when on.",
+      knob: "Knob colour when off.",
+      knobOn: "Knob colour when on; also the focus ring.",
+      skin: "Colour of the hand and thumb.",
+      sleeve: "Colour of the sleeve cuff.",
+      ariaLabel: "Accessible name read by screen readers.",
+      onCheckedChange: "Called with the new value when the switch is clicked.",
+      className: "Extra classes for the switch button.",
     },
-    usage: `import { ProximityScrollIndicator } from "@/components/ui/proximity-scroll-indicator";
+    usage: `import { GrabToggle } from "@/components/ui/grab-toggle";
 
-<ProximityScrollIndicator
-  position="top"
-  sections={[
-    { id: "intro", label: "Intro" },
-    { id: "features", label: "Features" },
-  ]}
-/>`,
-    notes: ["Each section id must match an element id on the page."],
+<GrabToggle onCheckedChange={(on) => console.log(on)} />`,
   },
   {
     slug: "isometric-keyboard",
@@ -177,6 +142,32 @@ const ENTRIES: Entry[] = [
     usage: `import { IsometricKeyboard } from "@/components/ui/isometric-keyboard";
 
 <IsometricKeyboard theme="light" onKeyActivate={(label) => console.log(label)} />`,
+  },
+  {
+    slug: "share-panel",
+    category: "Forms & Inputs",
+    name: "Share Panel",
+    description: "A share dialog with copy link, an anyone-with-the-link switch and an invite list with animated rows.",
+    assets: true,
+    propDocs: {
+      title: "Heading of the panel.",
+      link: "The link that is shown and copied.",
+      maxRecipients: "How many people can be invited at once.",
+      allowAnyone: "Controls the anyone-with-the-link switch. Leave it out to let the panel manage it.",
+      recipients: "Controls the invited people. Leave it out to let the panel manage the list.",
+      colors: "Panel colours; the greys and borders are derived from them.",
+      background: "Panel and switch-thumb colour.",
+      text: "Text colour.",
+      accent: "Switch, Invite button and focus colour.",
+      onAllowAnyoneChange: "Called when the switch is toggled.",
+      onRecipientsChange: "Called with the new list whenever it changes.",
+      onCopyLink: "Called after the link is copied.",
+      onInvite: "Called before someone is added; reject to show an error.",
+      onRemove: "Called with the id of a removed person.",
+    },
+    usage: `import { SharePanel } from "@/components/ui/share-panel";
+
+<SharePanel link="https://example.com/doc" onInvite={(person) => api.invite(person)} />`,
   },
   {
     slug: "dynamic-metrics-chart",
@@ -216,55 +207,60 @@ const frames: MetricsFrame[] = [
     notes: ["The chart only draws what you give it. Map your own data into frames, as in the example, and it handles the rest.", "A frame with an empty points list shows the empty state."],
   },
   {
-    slug: "share-panel",
-    category: "Forms & Inputs",
-    name: "Share Panel",
-    description: "A share dialog with copy link, an anyone-with-the-link switch and an invite list with animated rows.",
-    assets: true,
+    slug: "proximity-scroll-indicator",
+    category: "Navigation",
+    name: "Proximity Scroll Indicator",
+    description: "A tiny progress ring that expands into a section navigator, with a hover zoom that follows the cursor.",
     propDocs: {
-      title: "Heading of the panel.",
-      link: "The link that is shown and copied.",
-      maxRecipients: "How many people can be invited at once.",
-      allowAnyone: "Controls the anyone-with-the-link switch. Leave it out to let the panel manage it.",
-      recipients: "Controls the invited people. Leave it out to let the panel manage the list.",
-      colors: "Panel colours; the greys and borders are derived from them.",
-      background: "Panel and switch-thumb colour.",
-      text: "Text colour.",
-      accent: "Switch, Invite button and focus colour.",
-      onAllowAnyoneChange: "Called when the switch is toggled.",
-      onRecipientsChange: "Called with the new list whenever it changes.",
-      onCopyLink: "Called after the link is copied.",
-      onInvite: "Called before someone is added; reject to show an error.",
-      onRemove: "Called with the id of a removed person.",
+      sections: "The headings to track, each with the id of an element on the page and a label.",
+      colors: "Card and ring colours; the track and text colours are derived.",
+      surface: "Card background.",
+      progress: "Colour of the progress ring and the active heading line.",
+      position: "Pin it to the top or the bottom of the screen.",
+      className: "Extra classes for the fixed wrapper, for example to move it sideways.",
     },
-    usage: `import { SharePanel } from "@/components/ui/share-panel";
+    usage: `import { ProximityScrollIndicator } from "@/components/ui/proximity-scroll-indicator";
 
-<SharePanel link="https://example.com/doc" onInvite={(person) => api.invite(person)} />`,
+<ProximityScrollIndicator
+  position="top"
+  sections={[
+    { id: "intro", label: "Intro" },
+    { id: "features", label: "Features" },
+  ]}
+/>`,
+    notes: ["Each section id must match an element id on the page."],
   },
   {
-    slug: "grab-toggle",
+    slug: "imposter-captcha",
     category: "Forms & Inputs",
-    name: "Grab Toggle",
-    description: "A switch where a cartoon hand reaches in, grabs the knob and drags it across.",
+    name: "Imposter Captcha",
+    description: "A whack-the-imposter verification game: catch the imposters before the timer runs out, then watch the keys collapse into a verified reveal.",
+    assets: true,
     propDocs: {
-      size: "Small, medium or large.",
-      checked: "Controlled value. Leave it out to let the switch manage itself.",
-      defaultChecked: "Starting position when uncontrolled.",
-      disabled: "Dims the switch and blocks clicks.",
-      colors: "Track, knob, hand and sleeve colours; the shading is derived.",
-      track: "Track colour when off.",
-      trackOn: "Track colour when on.",
-      knob: "Knob colour when off.",
-      knobOn: "Knob colour when on; also the focus ring.",
-      skin: "Colour of the hand and thumb.",
-      sleeve: "Colour of the sleeve cuff.",
-      ariaLabel: "Accessible name read by screen readers.",
-      onCheckedChange: "Called with the new value when the switch is clicked.",
-      className: "Extra classes for the switch button.",
+      target: "Imposters to catch.",
+      duration: "Seconds on the clock. 0 means untimed.",
+      difficulty: "How fast imposters pop up and hide.",
+      scale: "Card size. 1 is 582px wide; it also shrinks to fit its container.",
+      colors: "Card and button colours.",
+      surface: "Card background.",
+      accent: "Background of the counter pill and the Retry button.",
+      text: "Replace the headline, subtitle and button labels.",
+      assetPath: "Folder in /public that holds the artwork.",
+      onSuccess: "Called when every imposter is caught.",
+      onFail: "Called when time runs out, with the number missed.",
+      onRetry: "Called when the player presses Retry.",
+      className: "Extra classes for the outer wrapper.",
     },
-    usage: `import { GrabToggle } from "@/components/ui/grab-toggle";
+    usage: `import { ImposterCaptcha } from "@/components/ui/imposter-captcha";
 
-<GrabToggle onCheckedChange={(on) => console.log(on)} />`,
+<ImposterCaptcha
+  target={5}
+  duration={10}
+  difficulty="normal"
+  onSuccess={() => setVerified(true)}
+  onFail={(missed) => console.log(missed)}
+/>`,
+    notes: ["Uses the font of the page it is in.", "Set duration={0} for an untimed round (accessibility option)."],
   },
 ];
 

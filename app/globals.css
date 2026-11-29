@@ -6,6 +6,7 @@
   --foreground: #1d1d1d;
   --brand: #ff0065;
   --card: #f6f6f6;
+  --stage: #f1efea;
   --hairline: color-mix(in srgb, var(--foreground) 5%, transparent);
   --topbar-h: 3.5rem;
   --footer-h: 7.8125rem;
@@ -119,6 +120,7 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-card: var(--card);
+  --color-stage: var(--stage);
   --color-muted: color-mix(in srgb, var(--foreground) 60%, transparent);
   --color-hairline: color-mix(in srgb, var(--foreground) 5%, transparent);
   --font-sans: var(--font-geist-sans);

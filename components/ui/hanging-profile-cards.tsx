@@ -29,7 +29,7 @@ const DEFAULT_CARDS: HangingProfile[] = [
   { name: "Noah Williams", role: "Product Designer" },
   { name: "Amina Yusuf", role: "Brand Designer" },
 ];
-const DEFAULT_COLORS: HangingProfileColors = { surface: "#ffffff", rope: "#ffffff" };
+const DEFAULT_COLORS: HangingProfileColors = { surface: "#ffffff", rope: "#26262b" };
 const PORTRAITS = [
   { bg: "#e9c4ea", skin: "#e6a07e", hair: "#a23fd0", shirt: "#8f3fc2" },
   { bg: "#d8d2ea", skin: "#eea585", hair: "#2a211f", shirt: "#7d746d" },
@@ -489,7 +489,7 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
               onPointerCancel={release}
               onLostPointerCapture={release}
               onClickCapture={(e) => dragged.current && (e.preventDefault(), e.stopPropagation())}
-              className="absolute left-0 top-0 flex cursor-grab touch-none flex-col rounded-[20px] border border-black/15 bg-(--surface) p-1 text-(--ink) transition-colors hover:border-black/30 active:cursor-grabbing"
+              className="absolute left-0 top-0 flex cursor-grab touch-none flex-col rounded-[20px] border border-black/10 bg-(--surface) p-1 text-(--ink) shadow-[0_24px_40px_-28px_rgba(30,24,12,0.45)] transition-colors hover:border-black/25 active:cursor-grabbing"
               style={{ width: CARD.width, height: CARD.height, transform: cardTransform(pose.center, pose.angle), "--tx": 0, "--ty": 0, "--glow": 0 } as CSSProperties}
             >
               <div className="relative shrink-0" style={{ height: PORTRAIT_HEIGHT }}>

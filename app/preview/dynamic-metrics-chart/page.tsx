@@ -15,7 +15,7 @@ const EMPTY_FRAMES = [
 
 export default function DynamicMetricsChartDemo() {
   return (
-    <main className={`${inter.className} flex min-h-screen flex-wrap content-center items-center justify-center gap-10 bg-[#fafaf9] p-5`}>
+    <main className={`${inter.className} flex min-h-screen flex-wrap content-center items-center justify-center gap-10 bg-stage p-5`}>
       <DynamicMetricsChart />
       <DynamicMetricsChart frames={EMPTY_FRAMES} timeframe="30D" onRefresh={() => {}} />
     </main>

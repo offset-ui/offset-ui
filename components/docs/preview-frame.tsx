@@ -67,7 +67,7 @@ export function PreviewFrame({ slug, title, children }: PreviewFrameProps) {
           src={previewPath(slug)}
           title={`${title} preview`}
           loading="lazy"
-          className="absolute left-0 top-0 origin-top-left bg-white"
+          className="absolute left-0 top-0 origin-top-left bg-stage"
           style={{ width: `${100 / scale}%`, height: `${100 / scale}%`, scale }}
         />
       </div>

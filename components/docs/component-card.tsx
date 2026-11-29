@@ -27,8 +27,8 @@ export function ComponentCard({ slug, name, description, isNew, priority }: Comp
       className={CARD}
     >
       <SquircleLayer radius="--radius-card" fill="var(--card)" border="var(--sq-border)" />
-      <div aria-hidden className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-[#f7f7f6]">
-        <Image src={thumbnailPath(slug)} alt="" fill priority={priority} sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+      <div aria-hidden className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-stage">
+        <Image src={thumbnailPath(slug)} alt="" fill unoptimized priority={priority} className="object-cover" />
         {playing && <LiveThumbnail slug={slug} play />}
       </div>
       <div className="px-3 pb-2 pt-4">

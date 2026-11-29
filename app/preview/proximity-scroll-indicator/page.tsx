@@ -13,11 +13,11 @@ const SECTIONS = [
 
 export default function ProximityScrollIndicatorDemo() {
   return (
-    <main className={`${roboto.className} min-h-screen bg-[#fafaf9]`}>
+    <main className={`${roboto.className} min-h-screen bg-stage`}>
       <ProximityScrollIndicator />
 
       {SECTIONS.map((s, i) => (
-        <section key={s.id} id={s.id} className="flex min-h-screen flex-col items-center justify-center gap-4 border-b border-neutral-100 px-8 text-center">
+        <section key={s.id} id={s.id} className="flex min-h-screen flex-col items-center justify-center gap-4 border-b border-black/5 px-8 text-center">
           <span className="text-sm text-neutral-400">{String(i + 1).padStart(2, "0")}</span>
           <h2 className="text-3xl font-medium text-neutral-900">{s.title}</h2>
           <p className="max-w-md text-neutral-500">{s.body}</p>

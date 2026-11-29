@@ -10,7 +10,7 @@ export default async function ThumbnailCapture({ params }: PageProps<"/thumbnail
   const { slug } = await params;
   requireComponent(slug);
   return (
-    <div className="relative h-[440px] w-[704px] overflow-hidden bg-[#f7f7f6]">
+    <div className="relative h-[440px] w-[704px] overflow-hidden bg-stage">
       <LiveThumbnail slug={slug} />
     </div>
   );
