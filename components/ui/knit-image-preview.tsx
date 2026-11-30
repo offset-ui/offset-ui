@@ -32,6 +32,7 @@ const CORNER = [
   [[0.9428, 0], [1.4142, 0], [1.7071, 0.2929]],
   [[0.2929, 0.2929], [0.2929, 0.7643], [0.2929, 1.7071]],
 ];
+const MIN_FRAME_MS = 10;
 const BEAT_MS = 650;
 const ENTER_MS = 450;
 const CROSS_MS = 300;
@@ -330,11 +331,14 @@ export function KnitImagePreview({ status = "idle", progress, image, alt = "Gene
     };
 
     const frame = (now: number) => {
-      const elapsed = Math.min(now - last, 50);
+      raf = requestAnimationFrame(frame);
+      if (now - last < MIN_FRAME_MS) return;
+      const busy = advance(Math.min(now - last, 50));
       last = now;
-      const busy = advance(elapsed);
       draw();
-      raf = busy ? requestAnimationFrame(frame) : 0;
+      if (busy) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
     };
     wake.current = () => {
       if (raf || !visible) return;

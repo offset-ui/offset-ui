@@ -48,10 +48,13 @@ const measure = (win: Playable) => [...(win.document.querySelector("main")?.chil
 
 const snapshot = (win: Playable) => JSON.stringify([win.innerWidth, win.innerHeight, ...measure(win).map((area) => Object.values(area).map(Math.round))]);
 
+const pause = (win: Playable) => new Promise((resolve) => win.setTimeout(resolve, SETTLE_MS));
+
 async function measureSettled(win: Playable) {
+  while (!("ready" in win.document.documentElement.dataset)) await pause(win);
   let last = snapshot(win);
   for (let tries = 0; tries < SETTLE_TRIES; tries++) {
-    await new Promise((resolve) => win.setTimeout(resolve, SETTLE_MS));
+    await pause(win);
     const next = snapshot(win);
     if (next === last) break;
     last = next;

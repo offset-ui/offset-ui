@@ -25,4 +25,4 @@ The Offset UI **component code** is released under the [MIT licence](LICENSE). T
 
 If you want to use the name or logo in a way that is not listed here, ask first. See the Contact page on the website, or open an issue on GitHub.
 
-The [Terms of Use](https://offset-ui-beta.vercel.app/terms) describe the same split between the code licence and the brand.
+The [Terms of Use](https://offsetui.vercel.app/terms) describe the same split between the code licence and the brand.

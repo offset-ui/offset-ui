@@ -1,4 +1,4 @@
-const HOST = "offset-ui-beta.vercel.app";
+const HOST = "offsetui.vercel.app";
 const REPO = "offset-ui/offset-ui";
 const GITHUB = `https://github.com/${REPO}`;
 

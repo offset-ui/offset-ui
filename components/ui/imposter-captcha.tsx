@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Offset UI. Keep this notice with any copy of this file.
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, animate, motion, useReducedMotion, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +53,7 @@ const plural = (n: number) => `${word(n)} imposter${n === 1 ? "" : "s"}`;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const CARD_W = 582;
+const CARD_H = 750;
 const KEY_W = 126.564;
 const KEY_H = 132;
 const KEYCAP_H = 82.79;
@@ -261,7 +262,7 @@ export function ImposterCaptcha({
   const [remaining, setRemaining] = useState(duration);
   const [round, setRound] = useState(0);
   const [hitIndex, setHitIndex] = useState(0);
-  const [available, setAvailable] = useState(Infinity);
+  const [available, setAvailable] = useState(0);
 
   const caughtRef = useRef(0);
   const lastPop = useRef(-1);
@@ -314,10 +315,11 @@ export function ImposterCaptcha({
     };
   }, [phase, round, timed, duration, pace, target]);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setAvailable(entry.contentRect.width));
+  useLayoutEffect(() => {
+    const el = root.current!;
+    const measure = () => setAvailable(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -359,14 +361,14 @@ export function ImposterCaptcha({
 
   return (
     <div ref={root} className={cn("flex w-full justify-center", className)}>
-      <div style={{ zoom: fit }}>
+      <div style={fit ? { zoom: fit } : { width: CARD_W * scale, maxWidth: "100%", aspectRatio: `${CARD_W} / ${CARD_H}`, overflow: "hidden", visibility: "hidden" }}>
         <motion.div
           role="group"
           aria-label={copy.title}
           className="relative overflow-hidden"
           style={{ width: CARD_W, background: surface, color: ink, borderRadius: 32, "--ring": ink, ...squircle } as CSSProperties}
           initial={false}
-          animate={{ height: failed ? 781 : 750 }}
+          animate={{ height: failed ? 781 : CARD_H }}
           transition={ui}
         >
           <div className="absolute" style={{ left: 24, top: 24, width: 534 }}>

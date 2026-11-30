@@ -325,19 +325,13 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
 
   useEffect(() => {
     const host = root.current!;
-    const view = scene.current!;
     const fit = () => {
-      const scale = Math.min(host.clientWidth / width, Math.max(1, innerHeight / HEIGHT));
-      view.style.scale = String(scale);
-      host.style.height = `${HEIGHT * scale}px`;
+      scene.current!.style.scale = String(Math.min(host.clientWidth / width, host.clientHeight / HEIGHT));
     };
+    fit();
     const observer = new ResizeObserver(fit);
     observer.observe(host);
-    addEventListener("resize", fit);
-    return () => {
-      observer.disconnect();
-      removeEventListener("resize", fit);
-    };
+    return () => observer.disconnect();
   }, [width]);
 
   useEffect(() => {
@@ -459,9 +453,9 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
       ref={root}
       aria-label={ariaLabel}
       className={cn("relative w-full touch-pan-y select-none overflow-hidden", className)}
-      style={{ height: HEIGHT, "--surface": surface, "--ink": readableOn(surface), "--rope": rope, "--tilt": clamp(tilt) } as CSSProperties}
+      style={{ aspectRatio: `${width} / ${HEIGHT}`, maxHeight: `max(${HEIGHT}px, 100vh)`, "--surface": surface, "--ink": readableOn(surface), "--rope": rope, "--tilt": clamp(tilt) } as CSSProperties}
     >
-      <div ref={scene} className="absolute left-1/2 top-0 origin-top" style={{ width, height: HEIGHT, translate: "-50% 0" }}>
+      <div ref={scene} className="absolute left-1/2 top-0 origin-top" style={{ width, height: HEIGHT, translate: "-50% 0", scale: 0 }}>
         {profiles.map((profile, i) => {
           const pose = restPose(i, count);
           const Profile = profile.href ? "a" : "span";

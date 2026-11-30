@@ -8,7 +8,7 @@ const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", display: "sw
 
 const LETTERS = "Offset";
 const WORD = { ems: 2.08, share: 0.6 };
-const BAND = { rowsMin: 8, cellsAcross: 170, minPitch: 6, swellWidth: 0.07, swellLift: 0.5, tideSeconds: 5 };
+const BAND = { rowsMin: 8, cellsAcross: 170, minPitch: 6, swellWidth: 0.07, swellLift: 0.5, tideSeconds: 5, frameMs: 29, easeMs: 160 };
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 
 const LETTER =
@@ -32,6 +32,7 @@ export function FooterWordmark({ className }: { className?: string }) {
     let swell = new Float32Array(0);
     let raf = 0;
     let start = 0;
+    let painted = 0;
     let visible = false;
 
     const draw = (time: number) => {
@@ -52,13 +53,17 @@ export function FooterWordmark({ className }: { className?: string }) {
     };
 
     const tick = (time: number) => {
+      raf = requestAnimationFrame(tick);
+      const elapsed = time - painted;
+      if (elapsed < BAND.frameMs) return;
+      painted = time;
+      const ease = 1 - Math.exp(-Math.min(elapsed, 100) / BAND.easeMs);
       const spread = cols * BAND.swellWidth;
       for (let col = 0; col < cols; col++) {
         const target = pointer.active ? Math.exp(-(((col - pointer.col) / spread) ** 2)) : 0;
-        swell[col] += (target - swell[col]) * 0.1;
+        swell[col] += (target - swell[col]) * ease;
       }
       draw(time);
-      raf = requestAnimationFrame(tick);
     };
     const run = () => {
       cancelAnimationFrame(raf);

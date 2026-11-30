@@ -15,7 +15,7 @@
 
 Small interactions, big memories. Open-source React components built pixel-for-pixel from Figma, with motion you will remember.
 
-**Live docs and previews: <https://offset-ui-beta.vercel.app>**
+**Live docs and previews: <https://offsetui.vercel.app>**
 
 Every component is a single file with typed props, sensible defaults, keyboard and screen-reader support, and `prefers-reduced-motion` handled. Corners use the iOS-style squircle shape where the browser supports it.
 

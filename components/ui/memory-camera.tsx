@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Offset UI. Keep this notice with any copy of this file.
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useSpring, type MotionStyle } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -139,11 +139,11 @@ export function MemoryCamera({
   const total = memories.length;
   const [count, setCount] = useState(0);
   const [flashed, setFlashed] = useState(false);
-  const [available, setAvailable] = useState(Infinity);
+  const [boxWidth, setBoxWidth] = useState(0);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const peakTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const root = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const camera = useRef<HTMLDivElement>(null);
   const shutter = useRef<HTMLImageElement>(null);
   const flash = useRef<HTMLDivElement>(null);
@@ -160,7 +160,7 @@ export function MemoryCamera({
   const height = SCRAPBOOK_TOP + 40 + STAMP.h;
   const cameraLeft = (width - FRAME_W) / 2;
   const slotLeft = 172.3 + cameraLeft;
-  const scale = Math.min(scaleProp, available / width);
+  const scale = boxWidth / width;
   const tiltStyle = (left: number, top: number): MotionStyle => ({
     rotateX,
     rotateY,
@@ -204,10 +204,11 @@ export function MemoryCamera({
     };
   }, [reduce, tilt, aimX, aimY]);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setAvailable(entry.contentRect.width));
+  useLayoutEffect(() => {
+    const el = frame.current!;
+    const measure = () => setBoxWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -246,9 +247,9 @@ export function MemoryCamera({
   const { rotate, y } = SCATTER[scatter];
 
   return (
-    <div ref={root} className="flex w-full flex-col items-center gap-3">
-      <div style={{ width: width * scale, height: height * scale }}>
-        <div className="relative origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
+    <div className="flex w-full flex-col items-center gap-3">
+      <div ref={frame} className="relative min-h-0 max-w-full" style={{ width: width * scaleProp, aspectRatio: `${width} / ${height}` }}>
+        <div className="absolute left-0 top-0 origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
           <div ref={camera} className="absolute top-0" style={{ left: cameraLeft, width: FRAME_W, height: FRAME_H }}>
             <motion.div className="absolute inset-0" style={tiltStyle(cameraLeft, 0)}>
               <Layer src={`${ASSETS}/housing.svg`} className="left-0 top-0" />

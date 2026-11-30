@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { previewPath } from "@/lib/routes";
+import { previewPath, thumbnailPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { Card } from "./card";
 
@@ -21,6 +21,7 @@ export function PreviewFrame({ slug, title, children }: PreviewFrameProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Preview");
   const [run, setRun] = useState(0);
   const [scale, setScale] = useState(1);
+  const [ready, setReady] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,13 +62,18 @@ export function PreviewFrame({ slug, title, children }: PreviewFrameProps) {
   );
   return (
     <Card header={header} headerClassName="px-1.5">
-      <div ref={frame} hidden={tab !== "Preview"} className={cn("relative overflow-hidden", WINDOW)}>
+      <div ref={frame} hidden={tab !== "Preview"} className={cn("relative overflow-hidden bg-stage", WINDOW)}>
+        {!ready && <Image aria-hidden src={thumbnailPath(slug)} alt="" fill unoptimized className="object-contain opacity-50 blur-[2px] motion-safe:animate-pulse" />}
         <iframe
           key={run}
+          ref={(element) => {
+            if (element?.contentDocument?.readyState === "complete" && element.contentWindow?.location.pathname === previewPath(slug)) setReady(true);
+          }}
+          onLoad={() => setReady(true)}
           src={previewPath(slug)}
           title={`${title} preview`}
           loading="lazy"
-          className="absolute left-0 top-0 origin-top-left bg-stage"
+          className={cn("absolute left-0 top-0 origin-top-left transition-opacity duration-300", !ready && "opacity-0")}
           style={{ width: `${100 / scale}%`, height: `${100 / scale}%`, scale }}
         />
       </div>

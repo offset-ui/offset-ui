@@ -1,19 +1,17 @@
-import { preload } from "react-dom";
 import { Button } from "@/components/docs/button";
 import { ComponentGrid } from "@/components/docs/component-grid";
 import { Crowd } from "@/components/docs/crowd";
+import { HeroFontPreload } from "@/components/docs/hero-fonts";
 import { HomeFooter } from "@/components/docs/home-footer";
 import { Topbar } from "@/components/docs/topbar";
 import { COMPONENTS } from "@/lib/registry";
 import { componentsPath } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 
-const HERO_FONTS = ["/fonts/SFCompactText-Regular.woff2", "/fonts/SFCompactText-HeavyItalic.woff2"];
-
 export default function Home() {
-  HERO_FONTS.forEach((href) => preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" }));
   return (
     <div className="flex min-h-screen flex-col">
+      <HeroFontPreload />
       <Topbar />
 
       <section className="flex min-h-[calc(100svh-var(--topbar-h))] flex-col border-b border-black/[.08] text-center hero-clip">
