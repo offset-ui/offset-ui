@@ -15,13 +15,13 @@ const ICONS = {
 };
 
 const buttonClass = (variant: keyof typeof VARIANTS) =>
-  cn("smooth inline-flex items-center gap-1.5 rounded-(--radius-control) px-3.5 py-1.5 text-xs font-medium transition-colors focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", VARIANTS[variant].className);
+  cn("smooth inline-flex items-center gap-1.5 rounded-(--radius-control) px-3.5 py-1.5 text-xs font-medium transition-colors focus-ring-offset", VARIANTS[variant].className);
 
 function Content({ variant, icon, children }: { variant: keyof typeof VARIANTS; icon: keyof typeof ICONS; children: ReactNode }) {
   const { d, stroke } = ICONS[icon];
   return (
     <>
-      <SquircleLayer radius="--radius-control" fill="var(--sq-fill)" border={VARIANTS[variant].border} />
+      <SquircleLayer fill="var(--sq-fill)" border={VARIANTS[variant].border} />
       <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill={stroke ? "none" : "currentColor"} stroke={stroke ? "currentColor" : undefined} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d={d} />
       </svg>

@@ -4,9 +4,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
+import SIZE from "../lib/thumbnail-size.json" with { type: "json" };
 
 const [base = "http://localhost:3000", only] = process.argv.slice(2);
-const SIZE = { width: 704, height: 440 };
 const DEVICE_SCALE = 2;
 const WINDOW = "900,800";
 const BROWSERS = [

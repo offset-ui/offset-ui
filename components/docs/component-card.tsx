@@ -6,11 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { NavItem } from "@/lib/registry";
 import { componentPath, thumbnailPath } from "@/lib/routes";
+import thumbnailSize from "@/lib/thumbnail-size.json";
 import { NewBadge } from "./new-badge";
 import { SquircleLayer } from "./squircle-layer";
 
 const CARD =
-  "group smooth block rounded-(--radius-card) border border-hairline bg-card p-[3px] transition-colors hover:border-foreground/20 [--sq-border:color-mix(in_srgb,var(--foreground)_5%,transparent)] hover:[--sq-border:color-mix(in_srgb,var(--foreground)_20%,transparent)] focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "group smooth block rounded-(--radius-card) border border-hairline bg-card p-[3px] transition-colors hover:border-foreground/20 [--sq-border:var(--hairline)] hover:[--sq-border:color-mix(in_srgb,var(--foreground)_20%,transparent)] focus-ring-offset";
 const LiveThumbnail = dynamic(() => import("./live-thumbnail").then((module) => module.LiveThumbnail));
 const HOVER_PLAYS = "(hover: hover) and (prefers-reduced-motion: no-preference)";
 
@@ -27,7 +28,7 @@ export function ComponentCard({ slug, name, description, isNew, priority }: Comp
       className={CARD}
     >
       <SquircleLayer radius="--radius-card" fill="var(--card)" border="var(--sq-border)" />
-      <div aria-hidden className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-stage">
+      <div aria-hidden className="relative overflow-hidden rounded-[20px] bg-stage" style={{ aspectRatio: thumbnailSize.width / thumbnailSize.height }}>
         <Image src={thumbnailPath(slug)} alt="" fill unoptimized priority={priority} className="object-cover" />
         {playing && <LiveThumbnail slug={slug} play />}
       </div>

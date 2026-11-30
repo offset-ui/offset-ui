@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatCount } from "@/lib/format";
 import { getStarCount } from "@/lib/github";
 import { NAV, NAV_GROUPS } from "@/lib/registry";
 import { SITE } from "@/lib/site";
@@ -9,6 +8,8 @@ import { MobileDock } from "./mobile-dock";
 import { MotionPill } from "./motion-pill";
 import { Search } from "./search";
 import { SquircleLayer } from "./squircle-layer";
+
+const formatCount = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k` : String(n));
 
 export async function Topbar({ motion = true, bordered = false }: { motion?: boolean; bordered?: boolean }) {
   const stars = await getStarCount();
@@ -19,7 +20,7 @@ export async function Topbar({ motion = true, bordered = false }: { motion?: boo
         <div className="flex items-center gap-6">
           <Link href="/" aria-label={SITE.name} className="flex items-center gap-2 rounded-md focus-ring">
             <Image src="/brand/logo-mark.svg" alt="" width={20} height={20} priority />
-            <span aria-hidden className="text-lg font-[450] tracking-[-0.08em]">OffsetUI</span>
+            <span aria-hidden className="text-lg font-[450] tracking-[-0.08em]">{SITE.wordmark}</span>
           </Link>
           <p className="hidden text-sm text-muted lg:block">
             Created by{" "}
@@ -35,9 +36,9 @@ export async function Topbar({ motion = true, bordered = false }: { motion?: boo
             target="_blank"
             rel="noreferrer"
             aria-label={stars ? `GitHub, ${stars} stars` : "GitHub"}
-            className={cn("smooth flex items-center gap-2 rounded-(--radius-control) bg-foreground/5 px-3 py-1.5 text-sm text-muted transition-colors hover:bg-foreground/[.08] [--sq-fill:color-mix(in_srgb,var(--foreground)_5%,transparent)] hover:[--sq-fill:color-mix(in_srgb,var(--foreground)_8%,transparent)]", "focus-ring")}
+            className="smooth soft-fill flex items-center gap-2 rounded-(--radius-control) px-3 py-1.5 text-sm text-muted focus-ring transition-colors"
           >
-            <SquircleLayer radius="--radius-control" fill="var(--sq-fill)" />
+            <SquircleLayer fill="var(--sq-fill)" />
             <Image aria-hidden src="/icons/github.svg" alt="" width={18} height={18} className="shrink-0" />
             <span aria-hidden className="flex h-[15px] w-0.5 shrink-0 items-center justify-center">
               <Image src="/icons/divider.svg" alt="" width={15} height={1} className="max-w-none rotate-90" />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LiveThumbnail } from "@/components/docs/live-thumbnail";
 import { componentParams, requireComponent } from "@/lib/registry";
+import thumbnailSize from "@/lib/thumbnail-size.json";
 
 export const dynamicParams = false;
 export const generateStaticParams = componentParams;
@@ -10,7 +11,7 @@ export default async function ThumbnailCapture({ params }: PageProps<"/thumbnail
   const { slug } = await params;
   requireComponent(slug);
   return (
-    <div className="relative h-[440px] w-[704px] overflow-hidden bg-stage">
+    <div className="relative overflow-hidden bg-stage" style={thumbnailSize}>
       <LiveThumbnail slug={slug} />
     </div>
   );

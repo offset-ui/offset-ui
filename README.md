@@ -23,7 +23,7 @@ Every component is a single file with typed props, sensible defaults, keyboard a
 
 | Component | What it does |
 | --- | --- |
-| Knit Image Preview | An image generation loader that knits a cross-stitch fabric, then unravels to reveal the image |
+| Knit Image Loader (Winter Edition) | An image generation loader that knits a cross-stitch fabric, then blurs away to reveal the image |
 | Hanging Profile Cards | Profile cards on a real physics rope that you can drag and swing |
 | Imposter Captcha | A whack-the-imposter verification game with a collapsing-keys reveal |
 | Memory Camera | A retro camera that prints stamp-cutout memories, with cursor tilt |
@@ -49,7 +49,7 @@ import { Checklist } from "@/components/ui/checklist";
 <Checklist items={[{ id: "a", label: "Ship it" }]} />
 ```
 
-The components are plain React, so they work in Next.js, Vite, Remix, Astro and any other React 19 setup. They use your system font by default (Inter if your page loads it); pass `fontFamily` or `typography.fontFamily` to use your own.
+The components are plain React, so they work in Next.js, Vite, Remix, Astro and any other React 19 setup. They use your page's font.
 
 ## Run the docs site locally
 
@@ -68,7 +68,7 @@ components/ui/        the components (one file each)
 components/docs/      docs site UI (sidebar, code block, preview frame)
 lib/registry.ts       list of components shown on the docs site, with their prop descriptions
 lib/site.ts           name, tagline and links
-scripts/              build-crowd.mjs regenerates the home page illustration (npm run crowd)
+scripts/              build-crowd.mjs regenerates the home page illustration (npm run crowd -- <Open Peeps Bust folder>)
                       build-thumbnails.mjs regenerates the card thumbnails (npm run thumbnails)
 public/               artwork used by some components
 ```
@@ -92,8 +92,7 @@ Not covered by the MIT licence: the Offset UI name, the logo and brand files in 
 Third-party material:
 
 - The people in the home page illustration are from [Open Peeps by Pablo Stanley](https://www.openpeeps.com/), released under CC0.
-- The sample portraits in `public/memory-camera` are AI-generated demo images. Replace them with your own before shipping.
-- Inter, Noto Color Emoji and Geist are open-licensed through Google Fonts.
+- Geist, Inter, Instrument Serif, Noto Color Emoji and Roboto are open-licensed through Google Fonts.
 - The headline fonts in `public/fonts` (SF Compact and Futura) belong to their respective owners and are not part of the MIT licence. See `public/fonts/README.md`.
 
 If Offset UI saves you time, a star on GitHub helps us ship the next component sooner.

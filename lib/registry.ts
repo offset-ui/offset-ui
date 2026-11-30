@@ -21,21 +21,22 @@ const ENTRIES: Entry[] = [
   {
     slug: "knit-image-preview",
     category: "Playful",
-    name: "Knit Image Preview",
-    description: "A winter loading card for AI image generation. Needles knit winter bands from the bottom up as progress arrives, then the stitches take on the colours of your picture and sharpen into it.",
+    name: "Knit Image Loader (Winter Edition)",
+    description: "A winter loading card for AI image generation. Needles knit winter bands from the bottom up as progress arrives, then the fabric blurs away to reveal your picture, with a share button.",
     propDocs: {
       status: "Where the generation is: idle, generating, completed or error.",
       progress: "Real progress from 0 to 100. Leave it out when your API reports none; the fabric then knits slowly and never claims a percentage.",
       image: "URL of the generated image. It can arrive only at completion.",
       alt: "Description of the generated image.",
-      prompt: "The prompt, shown under the stage name.",
+      prompt: "The prompt, shown under the stage name until the image is ready.",
       showStatus: "Show the stage name, progress and prompt under the card. Turn off for grids.",
       colors: "Embroidery thread and fabric colours.",
       yarn: "Colour of the stitches and the yarn.",
       linen: "Colour of the fabric.",
-      aspectRatio: "Shape of the card, as a CSS aspect ratio.",
-      className: "Extra classes for the card, for example to set a maximum width.",
+      aspectRatio: "Shape of the card as a CSS aspect ratio, for example \"1 / 1\", \"3 / 4\" or \"9 / 16\".",
+      className: "Extra classes for the whole component, for example to set a maximum width.",
       onRetry: "Shows a Try again button in the error state and is called when it is pressed.",
+      onShare: "Shows a share button on the finished image and is called when it is pressed.",
     },
     usage: `import { KnitImagePreview } from "@/components/ui/knit-image-preview";
 
@@ -45,9 +46,11 @@ const ENTRIES: Entry[] = [
   image={imageUrl}
   alt={prompt}
   prompt={prompt}
+  aspectRatio="3 / 4"
   onRetry={generate}
+  onShare={share}
 />`,
-    notes: ["Set status to \"completed\" and pass image when generation ends; the final reveal starts once the image has loaded.", "Mounting with status \"completed\" shows the image at once.", "To stitch the picture itself, the image server must allow cross-origin requests (CORS). Without it the fabric unravels to reveal the image instead."],
+    notes: ["Set status to \"completed\" and pass image when generation ends; the final reveal starts once the image has loaded.", "Mounting with status \"completed\" shows the image at once.", "The Try again and share buttons appear only when you pass onRetry and onShare."],
   },
   {
     slug: "hanging-profile-cards",
@@ -302,12 +305,6 @@ export const NAV: NavItem[] = COMPONENTS.map(({ slug, name, description, categor
 export type NavGroup = [string, NavItem[]];
 export const NAV_GROUPS: NavGroup[] = Object.entries(NAV.reduce<Record<string, NavItem[]>>((groups, item) => ({ ...groups, [item.category]: [...(groups[item.category] ?? []), item] }), {}));
 
-const getComponent = (slug: string) => COMPONENTS.find((c) => c.slug === slug);
-
-export function requireComponent(slug: string) {
-  const entry = getComponent(slug);
-  if (!entry) notFound();
-  return entry;
-}
+export const requireComponent = (slug: string) => COMPONENTS.find((c) => c.slug === slug) ?? notFound();
 
 export const componentParams = () => COMPONENTS.map((c) => ({ slug: c.slug }));

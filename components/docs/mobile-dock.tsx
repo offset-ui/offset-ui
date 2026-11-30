@@ -23,7 +23,7 @@ export function MobileDock({ groups }: { groups: NavGroup[] }) {
         style={{ background: DOCK_FILL, "--sq-fill": DOCK_FILL } as CSSProperties}
         className="smooth fixed bottom-5 left-1/2 z-30 flex h-[35px] w-[167px] -translate-x-1/2 items-center rounded-(--radius-control) shadow-[0_2px_8px_rgb(0_0_0/0.06)] md:hidden"
       >
-        <SquircleLayer radius="--radius-control" fill="var(--sq-fill)" />
+        <SquircleLayer fill="var(--sq-fill)" />
         <button type="button" onClick={openSearch} aria-label="Search components" className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-l-lg pl-3 pr-1.5 text-left text-sm text-muted focus-ring">
           <Image aria-hidden src="/icons/search.svg" alt="" width={16} height={16} className="shrink-0" />
           <span className="truncate">Search Com...</span>

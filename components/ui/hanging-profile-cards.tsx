@@ -10,7 +10,7 @@ export type HangingProfile = { name: string; role: string; image?: string; href?
 
 export type HangingProfileColors = { surface: string; rope: string };
 
-type HangingProfileCardsProps = {
+export type HangingProfileCardsProps = {
   cards?: HangingProfile[];
   colors?: Partial<HangingProfileColors>;
   swing?: number;
@@ -41,13 +41,13 @@ const PORTRAITS = [
 const FABRIC_SHADES = ["#030304", "#15151a", "#27272e", "#15151a", "#030304"];
 const CHROME_SHADES = ["#454b5e", "#f6f8fc", "#a9b0c2", "#e6e9f1", "#7b8397", "#454b5e"];
 const TUBE = [[1, "#363c4f"], [0.72, "#8b93a7"], [0.48, "#d3d8e4"], [0.2, "#ffffff"]] as const;
-const HOOK_PATH = "M0 15V0A9 9 0 0 1 18 0V7M-10 15H10";
+const HOOK_DROP = 15;
+const HOOK_PATH = `M0 ${HOOK_DROP}V0A9 9 0 0 1 18 0V7M-10 ${HOOK_DROP}H10`;
 const RING_PATH = "M-14 3V11A14 10 0 0 0 14 11V3";
 const EYE_PATH = "M-3.4 24a3.4 5 0 1 0 6.8 0a3.4 5 0 1 0 -6.8 0";
 const CLASP_BODY = "M-7 40A7 7 0 0 1 7 40V61A7 7 0 0 1 -7 61ZM-2.6 41.5A2.6 2.6 0 0 1 2.6 41.5V59.5A2.6 2.6 0 0 1 -2.6 59.5Z";
 const ACTION = "flex h-6 items-center justify-center rounded-md p-1.5 text-[10px] outline-offset-2 focus-visible:outline-2";
 
-const MAX_CARDS = 6;
 const CARD = { width: 210, height: 262 };
 const PORTRAIT_HEIGHT = 146;
 const PORTRAIT_TOP = 5;
@@ -68,9 +68,6 @@ const STRAP_GATHER = 26;
 const GATHER_FROM = 0.85;
 const STRAP_SAMPLES = 14;
 const STRAP_BOW = 4;
-const STRAP_TIP = 0;
-const ARC_STEPS = 6;
-const HOOK_DROP = 15;
 const LOOK_KEYS = ["tx", "ty", "glow"] as const;
 const REST_LOOK: Look = { tx: 0, ty: 0, glow: 0 };
 const LOOK_TAU = 90;
@@ -97,6 +94,7 @@ const DRAG_THRESHOLD = 5;
 const GRAVITY = 3;
 const SOLVER_ITERATIONS = 40;
 const ROPE_PRETENSION = [0.9849, 0.9849, 0.9815, 0.9774, 0.9729, 0.9685];
+const MAX_CARDS = ROPE_PRETENSION.length;
 const MAX_KNOT_STEP = 4;
 const ROPE_MASS = 3;
 const ROPE_AIR = 0.12;
@@ -169,13 +167,7 @@ const strapShape = (pin: Point, angle: number) => {
     return { x: at(from.x, c1.x, c2.x, end.x) + STRAP_BOW * Math.sin(Math.PI * t) ** 2, y: at(from.y, c1.y, c2.y, end.y), along, half };
   });
   const side = ({ x, y, along, half }: (typeof spine)[number], sign: number) => ({ x: x + along.x * sign * half, y: y + along.y * sign * half });
-  const tip = Array.from({ length: ARC_STEPS + 1 }, (_, j) => {
-    const theta = (Math.PI * j) / ARC_STEPS;
-    const { x, y, along, half } = spine[STRAP_SAMPLES];
-    const [across, drop] = [Math.cos(theta) * half, Math.sin(theta) * STRAP_TIP];
-    return { x: x + along.x * across - along.y * drop, y: y + along.y * across + along.x * drop };
-  });
-  return [...spine.map((p) => side(p, 1)), ...tip, ...[...spine].reverse().map((p) => side(p, -1))].map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  return [...spine.map((p) => side(p, 1)), ...spine.map((p) => side(p, -1)).reverse()].map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 };
 
 const readableOn = (color: string) => {
@@ -293,8 +285,7 @@ function Tube({ d, width }: { d: string; width: number }) {
   return TUBE.map(([scale, color], n) => <path key={n} d={d} fill="none" stroke={color} strokeWidth={width * scale} strokeLinecap="round" strokeLinejoin="round" transform={n === TUBE.length - 1 ? "translate(-0.6 -0.6)" : undefined} />);
 }
 
-function Portrait({ index }: { index: number }) {
-  const { skin, hair, shirt } = PORTRAITS[index % PORTRAITS.length];
+function Portrait({ skin, hair, shirt }: (typeof PORTRAITS)[number]) {
   return (
     <svg aria-hidden viewBox="0 0 100 80" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full">
       <path d="M66 0H100V30C82 28 68 16 66 0Z" fill={shirt} opacity=".9" />
@@ -474,6 +465,7 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
         {profiles.map((profile, i) => {
           const pose = restPose(i, count);
           const Profile = profile.href ? "a" : "span";
+          const art = PORTRAITS[i % PORTRAITS.length];
           return (
             <div
               key={i}
@@ -493,8 +485,8 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
               style={{ width: CARD.width, height: CARD.height, transform: cardTransform(pose.center, pose.angle), "--tx": 0, "--ty": 0, "--glow": 0 } as CSSProperties}
             >
               <div className="relative shrink-0" style={{ height: PORTRAIT_HEIGHT }}>
-                <div className="absolute inset-0 overflow-hidden rounded-2xl" style={{ background: PORTRAITS[i % PORTRAITS.length].bg }}>
-                  <Portrait index={i} />
+                <div className="absolute inset-0 overflow-hidden rounded-2xl" style={{ background: art.bg }}>
+                  <Portrait {...art} />
                   {profile.image && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${profile.image})` }} />}
                 </div>
                 <span className="absolute left-1/2 w-[35px] -translate-x-1/2 rounded-full" style={{ ...HOLE_STYLE, top: HOLE_TOP - PORTRAIT_TOP, height: HOLE_HEIGHT }} />
@@ -507,7 +499,7 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
                       <path d="M13.3067 5.68C13.32 5.56667 13.3333 5.44667 13.3333 5.33333C13.3333 3.74667 11.9067 2.47333 10.32 2.69333C9.86 1.87333 8.98 1.33333 8 1.33333C7.02 1.33333 6.14 1.86667 5.68 2.69333C4.09333 2.48 2.66667 3.75333 2.66667 5.33333C2.66667 5.44667 2.67333 5.56667 2.69333 5.68C1.87333 6.14 1.33333 7.02 1.33333 8C1.33333 8.98 1.86667 9.86 2.69333 10.32C2.68 10.4333 2.66667 10.5533 2.66667 10.6667C2.66667 12.2533 4.09333 13.5267 5.68 13.3067C6.14 14.1267 7.02 14.6667 8 14.6667C8.98 14.6667 9.86 14.1333 10.32 13.3067C11.9067 13.52 13.3333 12.2467 13.3333 10.6667C13.3333 10.5533 13.3267 10.4333 13.3067 10.32C14.1267 9.86 14.6667 8.98 14.6667 8C14.6667 7.02 14.1333 6.14 13.3067 5.68ZM7.32667 10.2733L5.52667 8.47333L6.46667 7.53333L7.33333 8.4L9.55333 6.2L10.4933 7.14667L7.32667 10.28V10.2733Z" />
                     </svg>
                   </p>
-                  <span className="h-0.5 w-6 rounded-full" style={{ background: PORTRAITS[i % PORTRAITS.length].shirt }} />
+                  <span className="h-0.5 w-6 rounded-full" style={{ background: art.shirt }} />
                   <p className="flex items-baseline justify-between gap-2 text-[10px]">
                     <span className="truncate opacity-60">{profile.role}</span>
                     <span className="shrink-0 text-[9px] tracking-widest opacity-40">ID #{String(i + 1).padStart(2, "0")}</span>

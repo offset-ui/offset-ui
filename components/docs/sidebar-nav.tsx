@@ -50,9 +50,9 @@ export function SidebarNav({ groups }: { groups: NavGroup[] }) {
                       <Link
                         href={componentPath(c.slug)}
                         aria-current={active ? "page" : undefined}
-                        className={cn(ROW, "justify-between whitespace-nowrap pl-[15px]", active ? "font-medium text-foreground" : "text-muted")}
+                        className={cn(ROW, "justify-between pl-[15px]", active ? "font-medium text-foreground" : "text-muted")}
                       >
-                        {c.name}
+                        <span title={c.name} className="truncate">{c.name}</span>
                         {c.isNew && <NewBadge />}
                       </Link>
                     </li>

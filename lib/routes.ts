@@ -1,5 +1,6 @@
 import { SITE } from "@/lib/site";
 
+export const infoPaths = { about: "/about", contact: "/contact", privacy: "/privacy", terms: "/terms" } as const;
 export const componentsPath = "/components";
 export const componentPath = (slug: string) => `${componentsPath}/${slug}`;
 export const previewPath = (slug: string) => `/preview/${slug}`;

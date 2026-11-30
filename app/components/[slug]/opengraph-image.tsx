@@ -32,7 +32,7 @@ export default async function ComponentImage({ params }: { params: Promise<{ slu
           <div style={{ display: "flex", fontSize: 84, fontWeight: 700, lineHeight: 1.05 }}>{entry.name}</div>
           <div style={{ display: "flex", fontSize: 32, lineHeight: 1.35, color: OG_TEXT.muted, maxWidth: 980 }}>{entry.description}</div>
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: OG_TEXT.subtle }}>{SITE.url.replace("https://", "")}</div>
+        <div style={{ display: "flex", fontSize: 26, color: OG_TEXT.subtle }}>{SITE.host}</div>
       </div>
     ),
     size,

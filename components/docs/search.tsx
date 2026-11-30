@@ -7,7 +7,6 @@ import type { NavItem } from "@/lib/registry";
 import { componentPath } from "@/lib/routes";
 import { SquircleLayer } from "./squircle-layer";
 
-
 const SEARCH_EVENT = "offset:search";
 export const openSearch = () => window.dispatchEvent(new Event(SEARCH_EVENT));
 
@@ -48,9 +47,9 @@ export function Search({ items }: { items: NavItem[] }) {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="smooth hidden h-8 w-72 items-center gap-2 rounded-(--radius-control) bg-foreground/5 px-3 text-sm text-muted focus-ring transition-colors hover:bg-foreground/[.08] [--sq-fill:color-mix(in_srgb,var(--foreground)_5%,transparent)] hover:[--sq-fill:color-mix(in_srgb,var(--foreground)_8%,transparent)] md:flex"
+        className="smooth hidden h-8 w-72 items-center gap-2 rounded-(--radius-control) soft-fill px-3 text-sm text-muted focus-ring transition-colors md:flex"
       >
-        <SquircleLayer radius="--radius-control" fill="var(--sq-fill)" />
+        <SquircleLayer fill="var(--sq-fill)" />
         <Image aria-hidden src="/icons/search.svg" alt="" width={16} height={16} className="shrink-0" />
         <span className="flex-1 text-left">Search components…</span>
         <kbd className="rounded bg-foreground/5 px-1.5 font-sans text-[11px] leading-[16.5px] text-foreground">Ctrl K</kbd>

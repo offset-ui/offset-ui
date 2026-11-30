@@ -43,23 +43,19 @@ export function CrowdLife() {
     let hovering = false;
     let last: HTMLElement | null = null;
 
+    const silence = () => {
+      window.clearTimeout(hide);
+      showing = false;
+      setBubble(null);
+      if (!reduce) chatter(NEXT_MS + Math.random() * NEXT_JITTER_MS);
+    };
     const say = (el: HTMLElement) => {
       const figure = el.getBoundingClientRect();
       const area = crowd.getBoundingClientRect();
       window.clearTimeout(hide);
       showing = true;
       setBubble({ text: el.dataset.say!, x: Math.min(Math.max(figure.left - area.left + figure.width / 2, EDGE), area.width - EDGE), y: figure.top - area.top + figure.height * 0.1 });
-      hide = window.setTimeout(() => {
-        showing = false;
-        setBubble(null);
-        if (!reduce) chatter(NEXT_MS + Math.random() * NEXT_JITTER_MS);
-      }, BUBBLE_MS);
-    };
-    const silence = () => {
-      window.clearTimeout(hide);
-      showing = false;
-      setBubble(null);
-      if (!reduce) chatter(NEXT_MS + Math.random() * NEXT_JITTER_MS);
+      hide = window.setTimeout(silence, BUBBLE_MS);
     };
     const speaker = (e: Event) => (e.target as Element).closest<HTMLElement>("[data-say]");
 

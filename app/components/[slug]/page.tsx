@@ -38,7 +38,7 @@ function Step({ n, id, title, children }: { n: number; id?: string; title: strin
 
 export default async function ComponentPage({ params }: PageProps<"/components/[slug]">) {
   const entry = requireComponent((await params).slug);
-  const { requirements, install, source, utils, assets, notes } = describeSetup(entry);
+  const { requirements, install, source, utilsFile, utils, assets, notes } = describeSetup(entry);
 
   const index = COMPONENTS.findIndex((c) => c.slug === entry.slug);
   const neighbours = [
@@ -48,7 +48,7 @@ export default async function ComponentPage({ params }: PageProps<"/components/[
   const toc: TocItem[] = [
     { id: "overview", label: "Overview", hint: "What it does & how to use it" },
     { id: "preview", label: "Preview", hint: "Live component demo" },
-    { id: "install", label: "Installation", hint: "Install steps & source code", files: [{ id: "install-utils", name: "lib/utils.ts" }, { id: "install-component", name: entry.file }] },
+    { id: "install", label: "Installation", hint: "Install steps & source code", files: [{ id: "install-utils", name: utilsFile }, { id: "install-component", name: entry.file }] },
     { id: "usage", label: "Usage", hint: "Add it to a page" },
   ];
 
@@ -94,7 +94,7 @@ export default async function ComponentPage({ params }: PageProps<"/components/[
               <CodeBlock code={install} title="terminal" lang="bash" />
             </Step>
             <Step n={2} id="install-utils" title="Add the cn helper">
-              <CodeBlock code={utils} title="lib/utils.ts" />
+              <CodeBlock code={utils} title={utilsFile} />
             </Step>
             <Step n={3} id="install-component" title="Copy the component">
               <div className="space-y-3 text-sm text-stone-600">

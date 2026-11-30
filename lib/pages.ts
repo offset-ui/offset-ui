@@ -1,7 +1,8 @@
+import { componentsPath, infoPaths } from "@/lib/routes";
 import { repoUrl, SITE } from "@/lib/site";
 
-export type Section = { heading?: string; text?: string[]; list?: string[]; code?: string; links?: [string, string][]; closing?: string[] };
-export type InfoPage = { title: string; description?: string; updated?: string; sections: Section[] };
+type Section = { heading?: string; text?: string[]; list?: string[]; code?: string; links?: [string, string][]; closing?: string[] };
+type InfoPage = { title: string; description?: string; updated?: string; sections: Section[] };
 
 export const PAGES: Record<string, InfoPage> = {
   about: {
@@ -126,7 +127,7 @@ export const PAGES: Record<string, InfoPage> = {
       },
       {
         heading: "Related",
-        text: ["Want to know a little more about the project? Head over to [About Offset UI](/about) to read why I started building it, how the components come together and what the project is all about.", "You can also explore the [component library](/components) or browse the [source code on GitHub](" + SITE.github + ")."],
+        text: [`Want to know a little more about the project? Head over to [About Offset UI](${infoPaths.about}) to read why I started building it, how the components come together and what the project is all about.`, `You can also explore the [component library](${componentsPath}) or browse the [source code on GitHub](${SITE.github}).`],
       },
     ],
   },
@@ -137,7 +138,7 @@ export const PAGES: Record<string, InfoPage> = {
       {
         heading: "1. Overview",
         text: [
-          `These Terms govern your use of Offset UI ([${SITE.url.replace("https://", "")}](${SITE.url})), including its website, component library and related resources.`,
+          `These Terms govern your use of Offset UI ([${SITE.host}](${SITE.url})), including its website, component library and related resources.`,
           "Offset UI is an independent project built and maintained by me. By accessing or using the website, you agree to these Terms. If you don't agree with them, please stop using the website.",
           "These Terms are here to keep things clear about how the project can be used, what you can expect from it and what responsibilities come with using the components.",
         ],
@@ -232,9 +233,9 @@ export const PAGES: Record<string, InfoPage> = {
         heading: "11. Contact",
         text: [
           "Have a question about these Terms, the MIT licence or how something works?",
-          "Feel free to reach out through the [Contact page](/contact).",
+          `Feel free to reach out through the [Contact page](${infoPaths.contact}).`,
           "I'll be happy to help clarify things.",
-          "You can also read the [Privacy Policy](/privacy) to understand how information is handled when you use Offset UI.",
+          `You can also read the [Privacy Policy](${infoPaths.privacy}) to understand how information is handled when you use Offset UI.`,
           "These Terms are intended to provide general information about using Offset UI. They are not personalised legal advice. If you need advice about your specific legal obligations, please consult a qualified lawyer.",
         ],
       },
@@ -247,7 +248,7 @@ export const PAGES: Record<string, InfoPage> = {
       {
         heading: "Overview",
         text: [
-          `Offset UI ([${SITE.url.replace("https://", "")}](${SITE.url})) is an independent project featuring a growing collection of React components.`,
+          `Offset UI ([${SITE.host}](${SITE.url})) is an independent project featuring a growing collection of React components.`,
           "I believe in keeping things simple, including how user data is handled. This website does not intentionally collect personal information just for browsing or exploring the component library, and I do not sell or rent personal data to anyone.",
         ],
       },
@@ -265,7 +266,7 @@ export const PAGES: Record<string, InfoPage> = {
           "If you reach out to me through email or another contact channel, I'll use the information you share only to understand and respond to your message.",
           "I don't add people to marketing lists or send promotional emails without their consent.",
           "Please keep in mind that email communication passes through third-party email providers, which may process your information under their own privacy policies.",
-          "For questions about privacy or how your information is handled, you can reach me through the [Contact page](/contact).",
+          `For questions about privacy or how your information is handled, you can reach me through the [Contact page](${infoPaths.contact}).`,
           "**Maintainer:** Offset UI",
           `**Email:** [${SITE.socials.email}](mailto:${SITE.socials.email})`,
         ],
@@ -299,8 +300,8 @@ export const PAGES: Record<string, InfoPage> = {
       },
       {
         heading: "Questions?",
-        text: ["If something here isn't clear or you have a question about privacy, feel free to [get in touch](/contact).", "I'm happy to clarify."],
+        text: [`If something here isn't clear or you have a question about privacy, feel free to [get in touch](${infoPaths.contact}).`, "I'm happy to clarify."],
       },
     ],
   },
-};
+} satisfies Record<keyof typeof infoPaths, InfoPage>;
