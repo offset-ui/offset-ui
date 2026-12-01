@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Components use smaller corner radii in browsers without `corner-shape` support, such as Safari on iPhone, so they stay close to the squircle design.
 - New component: Knit Image Loader (Winter Edition), a knitted loading card for AI image generation.
 - New component: Hanging Profile Cards, profile cards on a real physics rope (needs `matter-js`).
 - Every component file now starts with an MIT licence notice, and the install steps and Copy for AI prompt remind you to keep it.

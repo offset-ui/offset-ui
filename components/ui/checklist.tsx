@@ -34,7 +34,6 @@ const COLORS: ChecklistColors = { surface: "#dbe9ff", accent: "#008cff" };
 const ROW_HEIGHT = 36;
 const BOX = 20;
 const BOX_INSET = 10;
-const BOX_RADIUS = 12;
 const STRIKE = 1;
 const TICK = 0.55;
 const DISSOLVE = 1.8;
@@ -105,17 +104,16 @@ function Row({ item, checked, accent, tick, particleCount, reduce, onToggle }: R
         style={{ width: BOX + BOX_INSET * 2, height: ROW_HEIGHT }}
       >
         <motion.span
-          className="absolute ring-offset-1 ring-offset-transparent"
+          className="absolute rounded-[6px] ring-offset-1 ring-offset-transparent supports-[corner-shape:squircle]:rounded-[12px]"
           initial={false}
           animate={{ scale: checked && !reduce ? [1, 1.12, 1] : 1 }}
           transition={{ duration: 0.4, delay: checked ? 0.1 : 0, ease: "easeOut" }}
-          style={{ width: BOX, height: BOX, borderRadius: BOX_RADIUS, border: `1px solid ${accent}`, ["--tw-ring-color" as string]: accent, ...squircle }}
+          style={{ width: BOX, height: BOX, border: `1px solid ${accent}`, ["--tw-ring-color" as string]: accent, ...squircle }}
         >
           <span
-            className="absolute inset-0"
+            className="absolute inset-0 rounded-[5px] supports-[corner-shape:squircle]:rounded-[11px]"
             style={{
               background: accent,
-              borderRadius: BOX_RADIUS - 1,
               opacity: checked ? 1 : 0,
               transition: reduce ? "none" : `opacity ${checked ? 0.18 : 0.25}s ease-out ${checked ? 0 : TICK * 0.7}s`,
               ...squircle,
@@ -189,7 +187,7 @@ export function Checklist({ items = ITEMS, checked: controlled, defaultChecked =
     <div
       role="group"
       aria-label={ariaLabel}
-      className="relative inline-flex min-w-[240px] flex-col items-start gap-[5px] rounded-[42px] py-4 pl-6"
+      className="relative inline-flex min-w-[240px] flex-col items-start gap-[5px] rounded-[24px] py-4 pl-6 supports-[corner-shape:squircle]:rounded-[42px]"
       style={{ background: surface, ...squircle }}
     >
       {items.map((item, i) => (
@@ -198,7 +196,7 @@ export function Checklist({ items = ITEMS, checked: controlled, defaultChecked =
           <Row item={item} checked={value.includes(item.id)} accent={accent} tick={tick} particleCount={particles} reduce={reduce} onToggle={() => toggle(item.id)} />
         </Fragment>
       ))}
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[42px] shadow-[inset_0_0_0_1px_#ffffff]" style={squircle} />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[24px] shadow-[inset_0_0_0_1px_#ffffff] supports-[corner-shape:squircle]:rounded-[42px]" style={squircle} />
     </div>
   );
 }

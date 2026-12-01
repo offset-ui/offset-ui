@@ -207,7 +207,7 @@ function Key({ index, assetPath, raised, carriesImposter, collapsed, collapseDel
         aria-label={`Key ${label ?? index + 1}${raised ? ", imposter here" : ""}`}
         aria-hidden={collapsed || undefined}
         tabIndex={collapsed ? -1 : undefined}
-        className={cn("absolute cursor-pointer rounded-[13px] outline-none", RING)}
+        className={cn("absolute cursor-pointer rounded-[7.5px] outline-none supports-[corner-shape:squircle]:rounded-[13px]", RING)}
         style={{ left: 0, top: 49, width: KEY_W, height: KEYCAP_H, transformOrigin: "50% 100%", ...squircle }}
         initial={false}
         animate={{ y: raised ? -LIFT : 0 }}
@@ -365,8 +365,8 @@ export function ImposterCaptcha({
         <motion.div
           role="group"
           aria-label={copy.title}
-          className="relative overflow-hidden"
-          style={{ width: CARD_W, background: surface, color: ink, borderRadius: 32, "--ring": ink, ...squircle } as CSSProperties}
+          className="relative overflow-hidden rounded-[18px] supports-[corner-shape:squircle]:rounded-[32px]"
+          style={{ width: CARD_W, background: surface, color: ink, "--ring": ink, ...squircle } as CSSProperties}
           initial={false}
           animate={{ height: failed ? 781 : CARD_H }}
           transition={ui}
@@ -427,8 +427,8 @@ export function ImposterCaptcha({
                 <motion.div
                   key="error"
                   role="alert"
-                  className="absolute flex items-center border border-solid"
-                  style={{ left: 12, top: 12, width: FULL_W, height: 40, gap: 10, padding: "10px 12px", background: `rgba(${veil},0.08)`, borderColor: `rgba(${veil},0.2)`, borderRadius: 13.16, ...squircle }}
+                  className="absolute flex items-center rounded-[7.5px] border border-solid supports-[corner-shape:squircle]:rounded-[13.16px]"
+                  style={{ left: 12, top: 12, width: FULL_W, height: 40, gap: 10, padding: "10px 12px", background: `rgba(${veil},0.08)`, borderColor: `rgba(${veil},0.2)`, ...squircle }}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 12, transition: t({ duration: 0.2, delay: 0.06 }) }}
@@ -448,8 +448,8 @@ export function ImposterCaptcha({
                     restart();
                     onRetry?.();
                   }}
-                  className={cn("absolute flex cursor-pointer items-center justify-center outline-none", RING)}
-                  style={{ left: 12, top: SLOT_Y, width: FULL_W, height: 51, gap: 3.29, padding: "16.452px 19.742px 16.452px 13.161px", background: accent, color: accentInk, borderRadius: 13.161, boxShadow: SHADOW, fontSize: 19.742, fontWeight: 500, ...squircle }}
+                  className={cn("absolute flex cursor-pointer items-center justify-center rounded-[7.5px] outline-none supports-[corner-shape:squircle]:rounded-[13.161px]", RING)}
+                  style={{ left: 12, top: SLOT_Y, width: FULL_W, height: 51, gap: 3.29, padding: "16.452px 19.742px 16.452px 13.161px", background: accent, color: accentInk, boxShadow: SHADOW, fontSize: 19.742, fontWeight: 500, ...squircle }}
                   initial={{ opacity: 0, y: 28 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20, transition: t({ duration: 0.18 }) }}
@@ -478,8 +478,8 @@ export function ImposterCaptcha({
             </motion.div>
 
             <motion.div
-              className="absolute flex items-center justify-center overflow-hidden"
-              style={{ right: 12, top: SLOT_Y, height: 51, background: accent, color: accentInk, borderRadius: 13.161, fontSize: 19.742, fontWeight: 500, ...squircle }}
+              className="absolute flex items-center justify-center overflow-hidden rounded-[7.5px] supports-[corner-shape:squircle]:rounded-[13.161px]"
+              style={{ right: 12, top: SLOT_Y, height: 51, background: accent, color: accentInk, fontSize: 19.742, fontWeight: 500, ...squircle }}
               initial={false}
               animate={{ width: verified ? FULL_W : PILL_W, opacity: failed ? 0 : 1, boxShadow: verified ? SHADOW : NO_SHADOW }}
               transition={t({ ...UI, delay: verified ? 0.25 : 0, opacity: { duration: 0.2 } })}
