@@ -74,7 +74,7 @@ function ChangeBadge({ value }: { value: number }) {
   const up = value >= 0;
   return (
     <span
-      className="inline-flex items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] font-medium"
+      className="inline-flex items-center gap-0.5 rounded-[7px] px-1.5 py-1 text-[10px] font-medium supports-[corner-shape:squircle]:rounded-xl"
       style={{ backgroundColor: up ? "#e0ffe2" : "#ffe0e0", color: up ? "#276c07" : "#6c0707", ...SQUIRCLE }}
     >
       <svg aria-hidden width="12" height="10" viewBox="0 0 12 10" fill="none" className="shrink-0">
@@ -190,7 +190,7 @@ export function DynamicMetricsChart({
 
   return (
     <div
-      className="flex w-[525px] max-w-full flex-col gap-7 rounded-[48px] border border-solid p-5 leading-normal [background:var(--dmc-surface)] [border-color:var(--dmc-border)]"
+      className="flex w-[525px] max-w-full flex-col gap-7 rounded-[27px] border border-solid p-5 leading-normal [background:var(--dmc-surface)] [border-color:var(--dmc-border)] supports-[corner-shape:squircle]:rounded-[48px]"
       style={{ ...vars, ...SQUIRCLE }}
     >
       <div className="flex w-full items-center justify-between">
@@ -202,7 +202,7 @@ export function DynamicMetricsChart({
               initial={false}
               animate={{ x: pill.x, y: pill.y, width: pill.w, height: pill.h }}
               transition={reduce ? { duration: 0 } : PILL_SPRING}
-              className="absolute left-0 top-0 rounded-[20px] [background:var(--dmc-pill)]"
+              className="absolute left-0 top-0 rounded-[10px] [background:var(--dmc-pill)] supports-[corner-shape:squircle]:rounded-[20px]"
               style={SQUIRCLE}
             />
           )}
@@ -233,14 +233,14 @@ export function DynamicMetricsChart({
         {empty ? (
           <div
             role="status"
-            className="flex w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-lg px-4 text-center [background:var(--dmc-empty)]"
+            className="flex w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-[5px] px-4 text-center [background:var(--dmc-empty)] supports-[corner-shape:squircle]:rounded-lg"
             style={{ minHeight: PLOT_HEIGHT, ...SQUIRCLE }}
           >
             <p className="max-w-[370px] text-base leading-normal [color:var(--dmc-muted)]">Not enough parameters or metrics at this moment.</p>
             <button
               type="button"
               onClick={onRefresh}
-              className={`inline-flex items-center gap-2 rounded-[14px] p-2 text-xs font-medium transition-opacity hover:opacity-80 [background:var(--dmc-refresh-bg)] [color:var(--dmc-text)] ${FOCUS}`}
+              className={`inline-flex items-center gap-2 rounded-[8px] p-2 text-xs font-medium transition-opacity hover:opacity-80 [background:var(--dmc-refresh-bg)] [color:var(--dmc-text)] supports-[corner-shape:squircle]:rounded-[14px] ${FOCUS}`}
               style={SQUIRCLE}
             >
               <RefreshIcon />
@@ -272,7 +272,7 @@ export function DynamicMetricsChart({
                     initial={reduce ? false : { height: 0 }}
                     animate={{ height: (b.sales / max) * PLOT_HEIGHT, opacity: hovered !== null && hovered !== i ? 0.25 : 1 }}
                     transition={{ height: { duration: DURATION, ease: "easeOut", delay: reduce ? 0 : Math.min(i * 0.015, 0.3) }, opacity: { duration: reduce ? 0 : 0.2 } }}
-                    className="rounded-sm [background:var(--dmc-bar)]"
+                    className="rounded-xs [background:var(--dmc-bar)] supports-[corner-shape:squircle]:rounded-sm"
                     style={{ width: "35%", maxWidth: 18, ...SQUIRCLE }}
                   />
                 </div>
@@ -288,7 +288,7 @@ export function DynamicMetricsChart({
                   animate={{ opacity: 1, left: tip.left, bottom: tip.bottom }}
                   exit={{ opacity: 0 }}
                   transition={reduce ? { duration: 0 } : { left: TIP_SPRING, bottom: TIP_SPRING, opacity: { duration: 0.15 } }}
-                  className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-[14px] px-2 py-1.5 text-center text-[10px] font-medium [background:var(--dmc-text)] [color:var(--dmc-surface)]"
+                  className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-[8px] px-2 py-1.5 text-center text-[10px] font-medium [background:var(--dmc-text)] [color:var(--dmc-surface)] supports-[corner-shape:squircle]:rounded-[14px]"
                   style={SQUIRCLE}
                 >
                   {tip.label}

@@ -260,8 +260,8 @@ export function SharePanel({
       <h2 className="text-[20px] font-medium [color:var(--sp-text)]">{title}</h2>
 
       <div className="mt-4 flex flex-col gap-2">
-        <div className="flex items-center gap-2.5 rounded-[20px] bg-[color:var(--sp-setting-bg)] p-2.5 [corner-shape:squircle]">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-[16px] bg-[color:var(--sp-bg)] shadow-[0_2px_6.5px_0_rgba(0,0,0,0.05)] [corner-shape:squircle]">
+        <div className="flex items-center gap-2.5 rounded-[11px] bg-[color:var(--sp-setting-bg)] p-2.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px]">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--sp-bg)] shadow-[0_2px_6.5px_0_rgba(0,0,0,0.05)] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[16px]">
             <Asset name="globe" className="size-6" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
@@ -271,7 +271,7 @@ export function SharePanel({
           <AccessSwitch checked={allowAnyone} onChange={setAllowAnyone} />
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-[20px] bg-[color:var(--sp-link-bg)] px-2.5 py-[5px] [corner-shape:squircle]">
+        <div className="flex items-center justify-between gap-2 rounded-[9px] bg-[color:var(--sp-link-bg)] px-2.5 py-[5px] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px]">
           <p className={cn(BODY, "truncate [color:var(--sp-muted)]")}>{link}</p>
           <button
             type="button"
@@ -341,7 +341,7 @@ export function SharePanel({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex h-[31px] shrink-0 items-center justify-center gap-0.5 rounded-[14px] bg-[color:var(--sp-accent)] pl-2 pr-3 text-xs font-medium text-[color:var(--sp-bg)] outline-none [corner-shape:squircle] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--sp-accent)] focus-visible:ring-offset-2 disabled:opacity-60"
+                  className="flex h-[31px] shrink-0 items-center justify-center gap-0.5 rounded-[8px] bg-[color:var(--sp-accent)] pl-2 pr-3 text-xs font-medium text-[color:var(--sp-bg)] outline-none [corner-shape:squircle] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--sp-accent)] focus-visible:ring-offset-2 disabled:opacity-60 supports-[corner-shape:squircle]:rounded-[14px]"
                 >
                   <Asset name="send-invite" className="size-4" />
                   {submitting ? "Inviting…" : "Invite"}

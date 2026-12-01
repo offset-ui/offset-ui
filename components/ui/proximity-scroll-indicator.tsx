@@ -23,7 +23,6 @@ export type ProximityScrollIndicatorProps = {
 const COLORS: ProximityScrollIndicatorColors = { surface: "#fafafa", progress: "#0047f9" };
 
 const CARD = 44;
-const RADIUS = 30;
 const STROKE = 2;
 const RING_INSET = 14;
 const STACK_GAP = 12;
@@ -237,7 +236,6 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
 
   const card: CSSProperties = {
     "--psi-progress": progress,
-    borderRadius: RADIUS,
     background: surface,
     ...SQUIRCLE,
   } as CSSProperties;
@@ -254,7 +252,7 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
       className={cn("fixed left-1/2 z-50 flex -translate-x-1/2 items-start", top ? "top-6 flex-col" : "bottom-6 flex-col-reverse", className)}
       style={{ gap: STACK_GAP, width: CARD }}
     >
-      <div tabIndex={0} role="button" aria-expanded={open} aria-label="Section navigation" style={{ ...card, width: CARD, height: CARD, flexShrink: 0 }}>
+      <div tabIndex={0} role="button" aria-expanded={open} aria-label="Section navigation" className="rounded-[13px] supports-[corner-shape:squircle]:rounded-[22px]" style={{ ...card, width: CARD, height: CARD, flexShrink: 0 }}>
         <ProgressRing progressColor={progress} trackColor={`color-mix(in srgb, ${ink} 10%, ${surface})`} reduce={reduce} />
       </div>
 
@@ -268,6 +266,7 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: shift * 0.67 }}
             transition={reduce ? { duration: 0.1 } : PANEL_SPRING}
             onAnimationComplete={() => setMeasureTick((t) => t + 1)}
+            className="rounded-[17px] supports-[corner-shape:squircle]:rounded-[30px]"
             style={{ ...card, padding: PADDING, transformOrigin: top ? "top center" : "bottom center" }}
           >
             <ul
