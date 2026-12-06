@@ -39,7 +39,13 @@ const INACTIVE_OPACITY = 0.4;
 const PANEL_SPRING = { type: "spring", stiffness: 380, damping: 30, mass: 0.7 } as const;
 const ROW_SPRING = { stiffness: 420, damping: 32, mass: 0.6 } as const;
 const INSTANT_SPRING = { stiffness: 1000, damping: 100 };
-const SQUIRCLE = { cornerShape: "squircle" } as CSSProperties;
+const continuous = (radius: number): CSSProperties => {
+  const s = `min(${radius}px,25%)`;
+  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
+  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
+  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
+};
+const PANEL = continuous(RADIUS);
 
 const DEFAULT_SECTIONS: ProximitySection[] = [
   { id: "innovative-design-trends", label: "Innovative Design Trends" },
@@ -237,9 +243,7 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
 
   const card: CSSProperties = {
     "--psi-progress": progress,
-    borderRadius: RADIUS,
     background: surface,
-    ...SQUIRCLE,
   } as CSSProperties;
   const shift = top ? -6 : 6;
 
@@ -254,7 +258,7 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
       className={cn("fixed left-1/2 z-50 flex -translate-x-1/2 items-start", top ? "top-6 flex-col" : "bottom-6 flex-col-reverse", className)}
       style={{ gap: STACK_GAP, width: CARD }}
     >
-      <div tabIndex={0} role="button" aria-expanded={open} aria-label="Section navigation" style={{ ...card, width: CARD, height: CARD, flexShrink: 0 }}>
+      <div tabIndex={0} role="button" aria-expanded={open} aria-label="Section navigation" className="rounded-full" style={{ ...card, width: CARD, height: CARD, flexShrink: 0 }}>
         <ProgressRing progressColor={progress} trackColor={`color-mix(in srgb, ${ink} 10%, ${surface})`} reduce={reduce} />
       </div>
 
@@ -268,7 +272,7 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: shift * 0.67 }}
             transition={reduce ? { duration: 0.1 } : PANEL_SPRING}
             onAnimationComplete={() => setMeasureTick((t) => t + 1)}
-            style={{ ...card, padding: PADDING, transformOrigin: top ? "top center" : "bottom center" }}
+            style={{ ...card, ...PANEL, padding: PADDING, transformOrigin: top ? "top center" : "bottom center" }}
           >
             <ul
               className="flex min-w-max flex-col items-start"

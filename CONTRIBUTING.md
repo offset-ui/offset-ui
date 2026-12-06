@@ -23,6 +23,26 @@ Before opening a pull request, run `npm run typecheck`, `npm run lint` and `npm 
 - Add a row to the component table in `README.md` and a line to `CHANGELOG.md`.
 - Artwork goes in `public/<kebab-name>/`. Only submit images you have the right to share under the MIT licence.
 
+## Rounded corners: always `continuous`
+
+Every rounded corner of 8px or more uses the continuous (iOS-style) shape, with the radius written exactly as in Figma: `24` in Figma is `24` in code, never a multiplied number. Smaller radii and pills (radius at least half the height, use `rounded-full`) stay plain.
+
+- **Docs site:** add the `continuous` class and set `--r`: `className="continuous [--r:24px]"`. For a 1px border use `continuous-ring` and set `--ring` (border colour) and `--fill` (background): `className="continuous-ring [--r:24px]"`. Both are in `app/globals.css`.
+- **Components:** every file in `components/ui` is self-contained, so each one that needs it copies this helper and applies it with `style={continuous(24)}`. Define the result once as a module constant.
+
+```ts
+const continuous = (radius: number): CSSProperties => {
+  const s = `min(${radius}px,25%)`;
+  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
+  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
+  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
+};
+```
+
+- The shape clips everything outside it, so a CSS `border`, `box-shadow`, outline or focus ring on the same element is cut off. Draw a border as an outer layer with `padding: 1px` and the border colour, around an inner layer using `continuous(radius - 1)`. Put shadows on a parent with `drop-shadow`. On buttons and links add `focus-visible:[clip-path:none]!` so the focus ring shows.
+- The radius is limited to a quarter of the smaller side, so small or short elements never draw a broken shape.
+- It needs `clip-path: shape()` (Chrome or Edge 135, Safari 18.4, Firefox 148). The helper also sets `border-radius`, which older browsers show instead.
+
 ## Keeping the code untangled
 
 - One place per fact: routes in `lib/routes.ts`, links in `lib/site.ts`, the component list in `lib/registry.ts`. Do not repeat paths, URLs or commands by hand.

@@ -300,6 +300,8 @@ const frames: MetricsFrame[] = [
 
 export const COMPONENTS: ComponentEntry[] = ENTRIES.map((entry) => ({ ...entry, file: `components/ui/${entry.slug}.tsx`, assets: entry.assets && `public/${entry.slug}` }));
 
+export const LATEST = COMPONENTS[0];
+
 export const NAV: NavItem[] = COMPONENTS.map(({ slug, name, description, category, isNew }) => ({ slug, name, description, category, isNew }));
 
 export type NavGroup = [string, NavItem[]];

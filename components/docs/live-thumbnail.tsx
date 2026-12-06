@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { previewPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-const FRAME = "pointer-events-none absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 transition-opacity duration-300";
+const FRAME = "absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 transition-opacity duration-300";
 const FILL = 0.78;
 const MAX_ZOOM = 3;
 const SKIP_FIT_PAGES = 4;
-const SCROLL_PAGES = 3;
 const SETTLE_MS = 150;
 const SETTLE_TRIES = 20;
-const STEP_MS = 1100;
-const PRESS_DELAY_MS = 450;
-const MAX_TARGETS = 8;
 
 type Playable = Window & typeof globalThis;
 
@@ -25,6 +21,17 @@ const union = (areas: Area[]): Area => ({
   top: Math.min(...areas.map((r) => r.top)),
   bottom: Math.max(...areas.map((r) => r.bottom)),
 });
+
+function clippedArea(win: Playable, el: Element, root: Element): Area {
+  const { left, right, top, bottom } = el.getBoundingClientRect();
+  let area = { left, right, top, bottom };
+  for (let ancestor = el.parentElement; ancestor && root.contains(ancestor) && el !== root; ancestor = ancestor === root ? null : ancestor.parentElement) {
+    if (win.getComputedStyle(ancestor).overflow === "visible") continue;
+    const box = ancestor.getBoundingClientRect();
+    area = { left: Math.max(area.left, box.left), right: Math.min(area.right, box.right), top: Math.max(area.top, box.top), bottom: Math.min(area.bottom, box.bottom) };
+  }
+  return area;
+}
 
 function paintedArea(win: Playable, root: Element): Area | null {
   const rects = [root, ...root.querySelectorAll("*")]
@@ -39,8 +46,8 @@ function paintedArea(win: Playable, root: Element): Area | null {
         [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
       return visible && paints;
     })
-    .map((el) => el.getBoundingClientRect())
-    .filter((r) => r.width && r.height);
+    .map((el) => clippedArea(win, el, root))
+    .filter((r) => r.right > r.left && r.bottom > r.top);
   return rects.length ? union(rects) : null;
 }
 
@@ -84,49 +91,9 @@ function fitToFrame(win: Playable, areas: Area[]) {
   main.style.transform = `translate(${win.innerWidth / 2 - x}px, ${win.innerHeight / 2 - y}px) scale(${zoom})`;
 }
 
-function playDemo(win: Playable) {
-  const doc = win.document;
-  const targets = [...doc.querySelectorAll<HTMLElement>("main button:not(:disabled), main [role=switch], main input[type=checkbox]")]
-    .filter((el) => el.getClientRects().length && !/copy/i.test(`${el.textContent} ${el.getAttribute("aria-label")}`))
-    .slice(0, MAX_TARGETS);
-  const timers: number[] = [];
-  let turn = 0;
-
-  const send = (el: Element, type: string, x: number, y: number) => el.dispatchEvent(new win.PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: "mouse", isPrimary: true }));
-
-  const step = () => {
-    if (doc.documentElement.scrollHeight > win.innerHeight * SCROLL_PAGES) win.scrollBy({ top: win.innerHeight * 0.6, behavior: "smooth" });
-    const button = targets[turn % targets.length];
-    const rect = (button ?? doc.querySelector("main > *"))?.getBoundingClientRect();
-    if (!rect) return;
-    const x = rect.left + rect.width * (button ? 0.5 : 0.15 + 0.7 * ((turn * 0.37) % 1));
-    const y = rect.top + rect.height * (button ? 0.5 : 0.3 + 0.4 * ((turn * 0.61) % 1));
-    const el = button ?? doc.elementFromPoint(x, y);
-    turn++;
-    if (!el) return;
-    for (const type of ["pointerover", "pointerenter", "pointermove"]) send(el, type, x, y);
-    timers.push(
-      win.setTimeout(() => {
-        if (button) button.click();
-        else for (const type of ["pointerdown", "pointerup"]) send(el, type, x, y);
-      }, PRESS_DELAY_MS),
-    );
-  };
-
-  step();
-  const loop = win.setInterval(step, STEP_MS);
-  return () => {
-    win.clearInterval(loop);
-    timers.forEach((id) => win.clearTimeout(id));
-  };
-}
-
-export function LiveThumbnail({ slug, play = false }: { slug: string; play?: boolean }) {
+export function LiveThumbnail({ slug, title = "" }: { slug: string; title?: string }) {
   const [ready, setReady] = useState(false);
-  const stop = useRef<() => void>(undefined);
   const started = useRef(false);
-
-  useEffect(() => () => stop.current?.(), []);
 
   async function settle(frame: HTMLIFrameElement) {
     if (started.current) return;
@@ -136,7 +103,6 @@ export function LiveThumbnail({ slug, play = false }: { slug: string; play?: boo
     const areas = await measureSettled(win);
     if (!frame.isConnected) return;
     fitToFrame(win, areas);
-    if (play) stop.current = playDemo(win);
     setReady(true);
   }
 
@@ -147,7 +113,7 @@ export function LiveThumbnail({ slug, play = false }: { slug: string; play?: boo
       }}
       src={previewPath(slug)}
       scrolling="no"
-      title=""
+      title={title}
       tabIndex={-1}
       onLoad={(e) => settle(e.currentTarget)}
       className={cn(FRAME, ready ? "opacity-100" : "opacity-0")}

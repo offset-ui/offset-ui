@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Every rounded corner of 8px or more now uses one continuous (iOS-style) shape, built from `clip-path: shape()` and the exact Figma radius. It replaces `corner-shape` and the figma-squircle dependency. See the Rounded corners section in `CONTRIBUTING.md`.
 - New component: Knit Image Loader (Winter Edition), a knitted loading card for AI image generation.
 - New component: Hanging Profile Cards, profile cards on a real physics rope (needs `matter-js`).
 - Every component file now starts with an MIT licence notice, and the install steps and Copy for AI prompt remind you to keep it.

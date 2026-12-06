@@ -53,8 +53,8 @@ export default async function ComponentPage({ params }: PageProps<"/components/[
   ];
 
   return (
-    <div className="flex min-w-0 flex-1">
-      <article className="min-w-0 flex-1 space-y-12 px-4 py-10 md:px-10 md:pb-14 md:pt-8">
+    <div className="flex w-full flex-1 gap-10 px-5">
+      <article className="mx-auto min-w-0 max-w-[960px] flex-1 space-y-12 py-10 md:pb-14 md:pt-8">
         <header id="overview" className="scroll-mt-20 space-y-4">
           <BackLink href={componentsPath}>Back to All Components</BackLink>
           <p className="eyebrow text-muted">{entry.category}</p>
@@ -124,7 +124,7 @@ export default async function ComponentPage({ params }: PageProps<"/components/[
         <nav aria-label="More components" className="grid grid-cols-2 gap-3 border-t border-foreground/[.08] pt-8">
           {neighbours.map(({ c, label }, i) =>
             c ? (
-              <Link key={label} href={componentPath(c.slug)} className={cn("flex flex-col gap-0.5 rounded-xl p-4 text-sm focus-ring transition-colors hover:bg-foreground/[.03]", i && "items-end text-right")}>
+              <Link key={label} href={componentPath(c.slug)} className={cn("continuous flex flex-col gap-0.5 p-4 text-sm [--r:12px] focus-ring transition-colors hover:bg-foreground/[.03]", i && "items-end text-right")}>
                 <span className={cn("flex items-center gap-2.5 text-xs text-foreground/40", i && "flex-row-reverse")}>
                   <Image aria-hidden src="/icons/arrow-left.svg" alt="" width={12} height={12} className={cn("opacity-60", i && "rotate-180")} />
                   {label}

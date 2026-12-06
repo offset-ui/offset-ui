@@ -49,6 +49,16 @@ const CLASP_BODY = "M-7 40A7 7 0 0 1 7 40V61A7 7 0 0 1 -7 61ZM-2.6 41.5A2.6 2.6 
 const ACTION = "flex h-6 items-center justify-center rounded-md p-1.5 text-[10px] outline-offset-2 focus-visible:outline-2";
 
 const CARD = { width: 210, height: 262 };
+const continuous = (radius: number): CSSProperties => {
+  const s = `min(${radius}px,25%)`;
+  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
+  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
+  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
+};
+const FRAME_RADIUS = 20;
+const FRAME = continuous(FRAME_RADIUS);
+const FACE = continuous(FRAME_RADIUS - 1);
+const PORTRAIT = continuous(16);
 const PORTRAIT_HEIGHT = 146;
 const PORTRAIT_TOP = 5;
 const SLOT = 290;
@@ -475,40 +485,45 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
               onPointerCancel={release}
               onLostPointerCapture={release}
               onClickCapture={(e) => dragged.current && (e.preventDefault(), e.stopPropagation())}
-              className="absolute left-0 top-0 flex cursor-grab touch-none flex-col rounded-[20px] border border-black/10 bg-(--surface) p-1 text-(--ink) shadow-[0_24px_40px_-28px_rgba(30,24,12,0.45)] transition-colors hover:border-black/25 active:cursor-grabbing"
+              className="group absolute left-0 top-0 cursor-grab touch-none text-(--ink) active:cursor-grabbing"
               style={{ width: CARD.width, height: CARD.height, transform: cardTransform(pose.center, pose.angle), "--tx": 0, "--ty": 0, "--glow": 0 } as CSSProperties}
             >
-              <div className="relative shrink-0" style={{ height: PORTRAIT_HEIGHT }}>
-                <div className="absolute inset-0 overflow-hidden rounded-2xl" style={{ background: art.bg }}>
-                  <Portrait {...art} />
-                  {profile.image && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${profile.image})` }} />}
+              <span aria-hidden className="absolute inset-0 rounded-[20px] shadow-[0_24px_40px_-28px_rgba(30,24,12,0.45)]" />
+              <div className="size-full bg-black/10 p-px transition-colors group-hover:bg-black/25" style={FRAME}>
+                <div className="flex size-full flex-col bg-(--surface) p-1" style={FACE}>
+                  <div className="relative shrink-0" style={{ height: PORTRAIT_HEIGHT }}>
+                    <div className="absolute inset-0" style={{ background: art.bg, ...PORTRAIT }}>
+                      <Portrait {...art} />
+                      {profile.image && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${profile.image})` }} />}
+                    </div>
+                    <span className="absolute left-1/2 w-[35px] -translate-x-1/2 rounded-full" style={{ ...HOLE_STYLE, top: HOLE_TOP - PORTRAIT_TOP, height: HOLE_HEIGHT }} />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between px-2 pb-1.5 pt-2.5">
+                    <div className="flex flex-col gap-1.5">
+                      <p className="flex items-center gap-1 text-base tracking-[-0.03em]">
+                        <span className="truncate">{profile.name}</span>
+                        <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" className="shrink-0 fill-[#008CFF]">
+                          <path d="M13.3067 5.68C13.32 5.56667 13.3333 5.44667 13.3333 5.33333C13.3333 3.74667 11.9067 2.47333 10.32 2.69333C9.86 1.87333 8.98 1.33333 8 1.33333C7.02 1.33333 6.14 1.86667 5.68 2.69333C4.09333 2.48 2.66667 3.75333 2.66667 5.33333C2.66667 5.44667 2.67333 5.56667 2.69333 5.68C1.87333 6.14 1.33333 7.02 1.33333 8C1.33333 8.98 1.86667 9.86 2.69333 10.32C2.68 10.4333 2.66667 10.5533 2.66667 10.6667C2.66667 12.2533 4.09333 13.5267 5.68 13.3067C6.14 14.1267 7.02 14.6667 8 14.6667C8.98 14.6667 9.86 14.1333 10.32 13.3067C11.9067 13.52 13.3333 12.2467 13.3333 10.6667C13.3333 10.5533 13.3267 10.4333 13.3067 10.32C14.1267 9.86 14.6667 8.98 14.6667 8C14.6667 7.02 14.1333 6.14 13.3067 5.68ZM7.32667 10.2733L5.52667 8.47333L6.46667 7.53333L7.33333 8.4L9.55333 6.2L10.4933 7.14667L7.32667 10.28V10.2733Z" />
+                        </svg>
+                      </p>
+                      <span className="h-0.5 w-6 rounded-full" style={{ background: art.shirt }} />
+                      <p className="flex items-baseline justify-between gap-2 text-[10px]">
+                        <span className="truncate opacity-60">{profile.role}</span>
+                        <span className="shrink-0 text-[9px] tracking-widest opacity-40">ID #{String(i + 1).padStart(2, "0")}</span>
+                      </p>
+                    </div>
+                    <div className="flex gap-1">
+                      <Profile href={profile.href} className={cn(ACTION, "min-w-0 flex-1 border border-black/5")}>
+                        See full Profile
+                      </Profile>
+                      <button type="button" className={cn(ACTION, "bg-(--ink) text-(--surface)")}>
+                        Connect
+                      </button>
+                    </div>
+                  </div>
+                  <span aria-hidden className="pointer-events-none absolute inset-0 mix-blend-multiply" style={{ background: SHEEN, opacity: "calc(var(--glow) * 0.5)" }} />
                 </div>
-                <span className="absolute left-1/2 w-[35px] -translate-x-1/2 rounded-full" style={{ ...HOLE_STYLE, top: HOLE_TOP - PORTRAIT_TOP, height: HOLE_HEIGHT }} />
               </div>
-              <div className="flex flex-1 flex-col justify-between px-2 pb-1.5 pt-2.5">
-                <div className="flex flex-col gap-1.5">
-                  <p className="flex items-center gap-1 text-base tracking-[-0.03em]">
-                    <span className="truncate">{profile.name}</span>
-                    <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" className="shrink-0 fill-[#008CFF]">
-                      <path d="M13.3067 5.68C13.32 5.56667 13.3333 5.44667 13.3333 5.33333C13.3333 3.74667 11.9067 2.47333 10.32 2.69333C9.86 1.87333 8.98 1.33333 8 1.33333C7.02 1.33333 6.14 1.86667 5.68 2.69333C4.09333 2.48 2.66667 3.75333 2.66667 5.33333C2.66667 5.44667 2.67333 5.56667 2.69333 5.68C1.87333 6.14 1.33333 7.02 1.33333 8C1.33333 8.98 1.86667 9.86 2.69333 10.32C2.68 10.4333 2.66667 10.5533 2.66667 10.6667C2.66667 12.2533 4.09333 13.5267 5.68 13.3067C6.14 14.1267 7.02 14.6667 8 14.6667C8.98 14.6667 9.86 14.1333 10.32 13.3067C11.9067 13.52 13.3333 12.2467 13.3333 10.6667C13.3333 10.5533 13.3267 10.4333 13.3067 10.32C14.1267 9.86 14.6667 8.98 14.6667 8C14.6667 7.02 14.1333 6.14 13.3067 5.68ZM7.32667 10.2733L5.52667 8.47333L6.46667 7.53333L7.33333 8.4L9.55333 6.2L10.4933 7.14667L7.32667 10.28V10.2733Z" />
-                    </svg>
-                  </p>
-                  <span className="h-0.5 w-6 rounded-full" style={{ background: art.shirt }} />
-                  <p className="flex items-baseline justify-between gap-2 text-[10px]">
-                    <span className="truncate opacity-60">{profile.role}</span>
-                    <span className="shrink-0 text-[9px] tracking-widest opacity-40">ID #{String(i + 1).padStart(2, "0")}</span>
-                  </p>
-                </div>
-                <div className="flex gap-1">
-                  <Profile href={profile.href} className={cn(ACTION, "min-w-0 flex-1 border border-black/5")}>
-                    See full Profile
-                  </Profile>
-                  <button type="button" className={cn(ACTION, "bg-(--ink) text-(--surface)")}>
-                    Connect
-                  </button>
-                </div>
-              </div>
-              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] mix-blend-multiply" style={{ background: SHEEN, opacity: "calc(var(--glow) * 0.5)" }} />
             </div>
           );
         })}

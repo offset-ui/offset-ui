@@ -15,8 +15,8 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
   }, [items]);
 
   return (
-    <aside className="hidden w-64 shrink-0 border-l border-foreground/[.08] xl:block">
-      <nav aria-label="On this page" className="sticky top-(--topbar-h) max-h-[calc(100svh-var(--topbar-h)-var(--footer-h))] space-y-3 overflow-y-auto px-5 py-14">
+    <aside className="hidden w-60 shrink-0 xl:block">
+      <nav aria-label="On this page" className="sticky top-(--topbar-h) max-h-[calc(100svh-var(--topbar-h))] space-y-3 overflow-y-auto px-5 py-10">
         <p className="eyebrow px-3 text-foreground/40">On this page</p>
         <ul className="ml-3 border-l border-foreground/[.08]">
           {items.map(({ id, label, hint, files }) => (

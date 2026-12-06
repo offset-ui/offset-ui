@@ -4,31 +4,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavGroup } from "@/lib/registry";
-import { componentPath, componentsPath } from "@/lib/routes";
+import { componentPath, componentsPath, homePath, PAGE_LINKS } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { MotionPill } from "./motion-pill";
 import { NewBadge } from "./new-badge";
 
-const START_LINKS = [
-  ["Home", "/", "/icons/home.svg"],
-  ["All Components", componentsPath, "/icons/grid-plus.svg"],
-] as const;
+const START_LINKS = [["Home", homePath], ...PAGE_LINKS];
 
-const ROW = "flex items-center gap-2 rounded-lg px-3 py-2 text-sm focus-ring transition-colors hover:bg-foreground/[.04]";
+const ROW = "continuous flex items-center gap-2 px-3 py-2 text-sm [--r:var(--radius-control)] focus-ring transition-colors hover:bg-foreground/[.04]";
 const LABEL = "eyebrow px-3 pb-1 text-foreground/40";
 
-export function SidebarNav({ groups }: { groups: NavGroup[] }) {
+export function MenuNav({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname();
   const activeCategory = groups.find(([, items]) => items.some((c) => componentPath(c.slug) === pathname))?.[0];
   return (
     <>
-      <nav aria-label="Components" className="flex flex-col gap-8 px-5 py-8 md:py-14">
+      <nav aria-label="Components" className="flex flex-col gap-8 px-5 py-8">
         <div className="space-y-1">
           <p className={LABEL}>Getting started</p>
-          {START_LINKS.map(([name, href, icon]) => (
+          {START_LINKS.map(([name, href]) => (
             <Link key={name} href={href} aria-current={pathname === href ? "page" : undefined} className={cn(ROW, pathname === href ? "font-medium text-foreground" : "text-muted")}>
               <span className="flex size-4 items-center justify-center">
-                <Image aria-hidden src={icon} alt="" width={13} height={13} />
+                <Image aria-hidden src={href === componentsPath ? "/icons/grid-plus.svg" : "/icons/home.svg"} alt="" width={13} height={13} />
               </span>
               {name}
             </Link>

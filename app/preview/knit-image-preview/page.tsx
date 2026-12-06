@@ -20,8 +20,8 @@ const RATIOS = [
   { label: "3:4", value: "3 / 4", width: "max-w-[320px]" },
   { label: "9:16", value: "9 / 16", width: "max-w-[260px]" },
 ];
-const SMOOTH = "rounded-lg px-2 py-1.5 text-xs outline-offset-2 [corner-shape:squircle] focus-visible:outline-2 supports-[corner-shape:squircle]:rounded-[14.5px]";
-const CONTROL = `${SMOOTH} border border-black/10 bg-white text-neutral-700 hover:border-black/30 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white`;
+const BUTTON = "h-8 px-2 text-xs [--r:8px]";
+const CONTROL = `${BUTTON} continuous-ring text-neutral-700 [--fill:#fff] [--ring:rgb(0_0_0/0.1)] hover:[--ring:rgb(0_0_0/0.3)] aria-pressed:text-white aria-pressed:[--fill:#171717] aria-pressed:[--ring:#171717]`;
 const SCENE = "/knit-image-preview/gardener.webp";
 const PROMPT = "A bearded gardener in blue boots standing on giant leaves under a clear sky";
 
@@ -92,7 +92,7 @@ export default function KnitImagePreviewDemo() {
           ))}
         </div>
         <div className="flex flex-col gap-1.5 border-t border-black/5 pt-3">
-          <button type="button" onClick={generate} className={`${SMOOTH} bg-neutral-900 font-medium text-white hover:bg-neutral-700`}>
+          <button type="button" onClick={generate} className={`${BUTTON} continuous bg-neutral-900 font-medium text-white hover:bg-neutral-700`}>
             Generate
           </button>
           <button type="button" aria-pressed={unknown} onClick={() => setUnknown((value) => !value)} className={CONTROL}>

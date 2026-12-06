@@ -14,7 +14,7 @@ type PreviewFrameProps = {
 
 const TABS = ["Preview", "Code"] as const;
 const DESIGN_HEIGHT = 560;
-const ACTION = "smooth flex items-center gap-[5px] rounded-md px-2.5 py-1 text-xs font-medium text-muted focus-ring transition-colors hover:bg-black/5";
+const ACTION = "flex items-center gap-[5px] rounded-md px-2.5 py-1 text-xs font-medium text-muted focus-ring transition-colors hover:bg-black/5";
 const WINDOW = "h-[420px] w-full md:h-[clamp(400px,calc(100svh-484px),560px)]";
 
 export function PreviewFrame({ slug, title, children }: PreviewFrameProps) {

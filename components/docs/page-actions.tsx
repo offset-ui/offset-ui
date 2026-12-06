@@ -5,7 +5,6 @@ import { aiPath, componentUrl } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { VARIANTS } from "./button";
-import { SquircleLayer } from "./squircle-layer";
 import { useFlash } from "./use-flash";
 
 const ICONS = {
@@ -15,13 +14,12 @@ const ICONS = {
 };
 
 const buttonClass = (variant: keyof typeof VARIANTS) =>
-  cn("smooth inline-flex items-center gap-1.5 rounded-(--radius-control) px-3.5 py-1.5 text-xs font-medium transition-colors focus-ring-offset", VARIANTS[variant].className);
+  cn("inline-flex h-8 items-center gap-1.5 px-3.5 text-xs font-medium transition-colors [--r:var(--radius-control)] focus-ring-offset", VARIANTS[variant]);
 
-function Content({ variant, icon, children }: { variant: keyof typeof VARIANTS; icon: keyof typeof ICONS; children: ReactNode }) {
+function Content({ icon, children }: { icon: keyof typeof ICONS; children: ReactNode }) {
   const { d, stroke } = ICONS[icon];
   return (
     <>
-      <SquircleLayer fill="var(--sq-fill)" border={VARIANTS[variant].border} />
       <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill={stroke ? "none" : "currentColor"} stroke={stroke ? "currentColor" : undefined} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d={d} />
       </svg>
@@ -52,7 +50,7 @@ export function CopyForAi({ slug }: { slug: string }) {
 
   return (
     <button type="button" onClick={copy} className={buttonClass("primary")}>
-      <Content variant="primary" icon="sparkle">
+      <Content icon="sparkle">
         <span role="status">{failed ? "Couldn't copy, try again" : copied ? "Copied for AI" : "Copy for AI"}</span>
       </Content>
     </button>
@@ -74,7 +72,7 @@ export function ShareLink({ slug }: { slug: string }) {
 
   return (
     <button type="button" onClick={copyLink} className={buttonClass("outline")}>
-      <Content variant="outline" icon="link">
+      <Content icon="link">
         <span role="status">{copied ? "Link copied" : "Share Link"}</span>
       </Content>
     </button>
@@ -90,7 +88,7 @@ export function PostOnX({ slug, name }: { slug: string; name: string }) {
       rel="noreferrer"
       className={buttonClass("outline")}
     >
-      <Content variant="outline" icon="x">
+      <Content icon="x">
         Post on X
       </Content>
     </a>
