@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { SmartLink } from "./smart-link";
 
-export const VARIANTS = {
+const VARIANTS = {
   primary: "continuous bg-[#111] text-white hover:bg-[#111]/85",
   outline: "continuous-ring text-foreground [--fill:var(--background)] [--ring:color-mix(in_srgb,var(--foreground)_10%,transparent)] hover:[--fill:color-mix(in_srgb,var(--foreground)_3%,var(--background))]",
 } as const;

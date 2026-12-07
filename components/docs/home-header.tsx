@@ -6,6 +6,7 @@ import { SITE } from "@/lib/site";
 import { Search } from "./search";
 
 const CONTROL = "continuous flex items-center gap-2 bg-wash text-ink [--r:var(--radius-control)] focus-ring";
+const BLUR_LAYERS = [[2, 100], [4, 85], [8, 70], [16, 55]];
 
 export function HomeHeader() {
   return (
@@ -19,13 +20,18 @@ export function HomeHeader() {
           </a>
         </p>
       </div>
-      <header className="sticky top-0 z-30 grid h-13 grid-cols-[1fr_auto_1fr] items-center gap-3 bg-background px-6 text-sm tracking-[-0.1px]">
-        <div className="flex items-center gap-8">
-          <Link href={homePath} aria-label={SITE.name} className="flex items-center gap-1 rounded-md focus-ring">
-            <Image src="/brand/logo-mark.svg" alt="" width={20} height={20} priority />
-            <span aria-hidden className="hidden sm:inline">{SITE.wordmark}</span>
+      <header className="sticky top-0 z-30 grid h-13 grid-cols-[1fr_auto_1fr] items-center gap-3 px-6 text-sm tracking-[-0.1px]">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[150%] bg-linear-to-b from-background/80 to-transparent">
+          {BLUR_LAYERS.map(([radius, end]) => (
+            <div key={radius} className="absolute inset-0" style={{ backdropFilter: `blur(${radius}px)`, maskImage: `linear-gradient(#000 ${end - 30}%, transparent ${end}%)` }} />
+          ))}
+        </div>
+        <div className="flex items-center gap-3">
+          <Link href={homePath} aria-label={SITE.name} className="flex items-center gap-2 rounded-md pr-2.5 focus-ring">
+            <Image src="/brand/logo-mark.svg" alt="" width={24} height={24} priority />
+            <span aria-hidden className="hidden text-base font-medium tracking-normal sm:inline">{SITE.wordmark}</span>
           </Link>
-          <p className="hidden px-3 py-1.5 text-ink-muted lg:block">
+          <p className="hidden text-ink-muted lg:block">
             Created by{" "}
             <a href={SITE.socials.linkedin} target="_blank" rel="noreferrer" className="rounded-sm text-ink focus-ring">
               @adityaarora
@@ -34,7 +40,7 @@ export function HomeHeader() {
         </div>
         <Search items={NAV} className={`${CONTROL} h-9 px-3`}>
           <Image aria-hidden src="/icons/search-ink.svg" alt="" width={16} height={16} className="shrink-0" />
-          <span className="hidden w-20 text-left sm:block">Search</span>
+          <span className="hidden w-[65px] text-left sm:block">Search</span>
           <kbd className="hidden px-1.5 font-sans text-xs text-ink-muted sm:block">Ctrl K</kbd>
         </Search>
         <a href={SITE.github} target="_blank" rel="noreferrer" className={`${CONTROL} justify-self-end px-4 py-2 text-xs font-medium`}>

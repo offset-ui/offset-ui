@@ -1,34 +1,27 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { aiPath, componentUrl } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { VARIANTS } from "./button";
 import { useFlash } from "./use-flash";
 
 const ICONS = {
-  sparkle: { d: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z", stroke: true },
-  link: { d: "M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71", stroke: true },
-  x: { d: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z", stroke: false },
+  sparkle: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z",
+  link: "M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71",
+  check: "M5 13l4 4L19 7",
+  x: "M4 4l11.7 16H20L8.3 4H4zm0 16l6.6-6.9M20 4l-6.5 6.8",
 };
 
-const buttonClass = (variant: keyof typeof VARIANTS) =>
-  cn("inline-flex h-8 items-center gap-1.5 px-3.5 text-xs font-medium transition-colors [--r:var(--radius-control)] focus-ring-offset", VARIANTS[variant]);
+export const ICON_BUTTON = "grid size-10 place-items-center rounded-full bg-white text-ink transition-transform focus-ring hover:scale-105 active:scale-95 motion-reduce:transition-none";
 
-function Content({ icon, children }: { icon: keyof typeof ICONS; children: ReactNode }) {
-  const { d, stroke } = ICONS[icon];
-  return (
-    <>
-      <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill={stroke ? "none" : "currentColor"} stroke={stroke ? "currentColor" : undefined} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d={d} />
-      </svg>
-      {children}
-    </>
-  );
-}
+const icon = (name: keyof typeof ICONS) => (
+  <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d={ICONS[name]} />
+  </svg>
+);
 
-export function CopyForAi({ slug }: { slug: string }) {
+export function CopyForAi({ slug, className }: { slug: string; className?: string }) {
   const [copied, flash] = useFlash();
   const [failed, setFailed] = useState(false);
 
@@ -49,10 +42,9 @@ export function CopyForAi({ slug }: { slug: string }) {
   }
 
   return (
-    <button type="button" onClick={copy} className={buttonClass("primary")}>
-      <Content icon="sparkle">
-        <span role="status">{failed ? "Couldn't copy, try again" : copied ? "Copied for AI" : "Copy for AI"}</span>
-      </Content>
+    <button type="button" onClick={copy} className={cn("inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-white transition-opacity focus-ring-offset hover:opacity-85", className)}>
+      {icon(copied ? "check" : "sparkle")}
+      <span role="status">{failed ? "Couldn't copy, try again" : copied ? "Copied for AI" : "Copy for AI"}</span>
     </button>
   );
 }
@@ -61,36 +53,20 @@ export function ShareLink({ slug }: { slug: string }) {
   const [copied, flash] = useFlash();
   const url = componentUrl(slug);
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(url);
-      flash();
-    } catch {
-      window.prompt("Copy this link", url);
-    }
-  }
+  const copy = () => navigator.clipboard.writeText(url).then(flash, () => window.prompt("Copy this link", url));
 
   return (
-    <button type="button" onClick={copyLink} className={buttonClass("outline")}>
-      <Content icon="link">
-        <span role="status">{copied ? "Link copied" : "Share Link"}</span>
-      </Content>
+    <button type="button" onClick={copy} aria-label={copied ? "Link copied" : "Copy link"} title={copied ? "Link copied" : "Copy link"} className={ICON_BUTTON}>
+      {icon(copied ? "check" : "link")}
     </button>
   );
 }
 
 export function PostOnX({ slug, name }: { slug: string; name: string }) {
-  const text = `${name}: a ${SITE.name} component`;
+  const post = new URLSearchParams({ text: `${name}, from ${SITE.name}`, url: componentUrl(slug) });
   return (
-    <a
-      href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(componentUrl(slug))}`}
-      target="_blank"
-      rel="noreferrer"
-      className={buttonClass("outline")}
-    >
-      <Content icon="x">
-        Post on X
-      </Content>
+    <a href={`https://x.com/intent/tweet?${post}`} target="_blank" rel="noreferrer" aria-label="Post on X" title="Post on X" className={ICON_BUTTON}>
+      {icon("x")}
     </a>
   );
 }

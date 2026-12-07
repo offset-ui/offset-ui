@@ -29,7 +29,7 @@ export function Search({ items, className, children }: { items: NavItem[]; class
 
   const go = (slug: string) => {
     dialog.current?.close();
-    router.push(componentPath(slug));
+    router.push(componentPath(slug), { scroll: false });
   };
 
   return (

@@ -1,5 +1,7 @@
 import { Button } from "@/components/docs/button";
+import { HeroSilk } from "@/components/docs/hero-silk";
 import { HomeWall } from "@/components/docs/home-wall";
+import { NAV } from "@/lib/registry";
 import { componentsPath } from "@/lib/routes";
 
 const PRIMARY = "h-8 bg-ink px-4 text-xs tracking-[-0.1px] hover:bg-ink/85";
@@ -8,7 +10,8 @@ const OUTLINE = "h-8 px-4 text-xs tracking-[0.02px] [--ring:var(--line)]";
 export default function Home() {
   return (
     <>
-      <section className="flex min-h-[635px] flex-col items-center justify-center px-4 py-16 text-center">
+      <section className="relative isolate flex min-h-[635px] flex-col items-center justify-center px-4 py-16 text-center">
+        <HeroSilk />
         <div className="flex flex-col items-center gap-4">
           <h1 className="text-[32px] leading-10 tracking-[-0.034375em] text-ink sm:text-5xl sm:leading-14">
             <span className="block whitespace-nowrap">Make Interfaces people</span>
@@ -28,7 +31,7 @@ export default function Home() {
       </section>
 
       <div className="flex w-full flex-col gap-4 px-5 pb-20 pt-3">
-        <HomeWall />
+        <HomeWall items={NAV} />
         <div className="flex justify-center py-1">
           <Button href={componentsPath} variant="outline" className={OUTLINE}>
             View All

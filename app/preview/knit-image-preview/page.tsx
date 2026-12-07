@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Inter } from "next/font/google";
-import { KnitImagePreview } from "@/components/ui/knit-image-preview";
+import { KnitImagePreview, type KnitImagePreviewProps } from "@/components/ui/knit-image-preview";
+import { useTuned } from "../tuned";
 
 const inter = Inter({ subsets: ["latin"] });
 const PRESETS = [0, 10, 25, 50, 75, 90, 100];
@@ -28,6 +29,7 @@ const PROMPT = "A bearded gardener in blue boots standing on giant leaves under 
 const between = ([low, high]: number[]) => low + Math.random() * (high - low);
 
 export default function KnitImagePreviewDemo() {
+  const tuned = useTuned<KnitImagePreviewProps>();
   const [run, setRun] = useState(0);
   const [progress, setProgress] = useState(55);
   const [running, setRunning] = useState(false);
@@ -69,7 +71,7 @@ export default function KnitImagePreviewDemo() {
   return (
     <main data-thumbnail="first" className={`${inter.className} flex min-h-screen flex-col bg-stage min-[560px]:flex-row`}>
       <div className="flex flex-1 items-center justify-center p-5">
-        <KnitImagePreview key={run} status={status} progress={unknown ? undefined : progress} image={done ? SCENE : undefined} alt={PROMPT} prompt={PROMPT} onRetry={retry} onShare={share} aspectRatio={ratio.value} className={ratio.width} />
+        <KnitImagePreview key={run} status={status} progress={unknown ? undefined : progress} image={done ? SCENE : undefined} alt={PROMPT} prompt={PROMPT} onRetry={retry} onShare={share} aspectRatio={ratio.value} className={ratio.width} {...tuned} />
       </div>
       <aside aria-label="Demo controls" className="flex shrink-0 flex-col justify-center gap-3 border-t border-black/5 bg-white p-4 min-[560px]:w-52 min-[560px]:border-l min-[560px]:border-t-0">
         <div role="group" aria-label="Image ratio" className="grid grid-cols-3 gap-1.5 border-b border-black/5 pb-3">

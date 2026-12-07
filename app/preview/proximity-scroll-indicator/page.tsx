@@ -1,5 +1,8 @@
+"use client";
+
 import { Roboto } from "next/font/google";
-import { ProximityScrollIndicator } from "@/components/ui/proximity-scroll-indicator";
+import { ProximityScrollIndicator, type ProximityScrollIndicatorProps } from "@/components/ui/proximity-scroll-indicator";
+import { useTuned } from "../tuned";
 
 const roboto = Roboto({ subsets: ["latin"], weight: ["400"] });
 
@@ -12,9 +15,10 @@ const SECTIONS = [
 ];
 
 export default function ProximityScrollIndicatorDemo() {
+  const tuned = useTuned<ProximityScrollIndicatorProps>();
   return (
     <main className={`${roboto.className} min-h-screen bg-stage`}>
-      <ProximityScrollIndicator />
+      <ProximityScrollIndicator {...tuned} />
 
       {SECTIONS.map((s, i) => (
         <section key={s.id} id={s.id} className="flex min-h-screen flex-col items-center justify-center gap-4 border-b border-black/5 px-8 text-center">

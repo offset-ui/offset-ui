@@ -4,12 +4,13 @@ import { useRef, useState } from "react";
 import { previewPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-const FRAME = "absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 transition-opacity duration-300";
-const FILL = 0.78;
-const MAX_ZOOM = 3;
+const FRAME = "absolute left-0 top-0 border-0 transition-opacity duration-300";
+const FIT = {
+  zoomed: { frame: "h-[200%] w-[200%] origin-top-left scale-50", fillWidth: 0.78, fillHeight: 0.78, maxZoom: 3, settleTries: 20 },
+  calm: { frame: "size-full", fillWidth: 0.66, fillHeight: 0.78, maxZoom: 0.85, settleTries: 2 },
+};
 const SKIP_FIT_PAGES = 4;
 const SETTLE_MS = 150;
-const SETTLE_TRIES = 20;
 
 type Playable = Window & typeof globalThis;
 
@@ -57,10 +58,10 @@ const snapshot = (win: Playable) => JSON.stringify([win.innerWidth, win.innerHei
 
 const pause = (win: Playable) => new Promise((resolve) => win.setTimeout(resolve, SETTLE_MS));
 
-async function measureSettled(win: Playable) {
+async function measureSettled(win: Playable, tries: number) {
   while (!("ready" in win.document.documentElement.dataset)) await pause(win);
   let last = snapshot(win);
-  for (let tries = 0; tries < SETTLE_TRIES; tries++) {
+  for (let tried = 0; tried < tries; tried++) {
     await pause(win);
     const next = snapshot(win);
     if (next === last) break;
@@ -69,16 +70,20 @@ async function measureSettled(win: Playable) {
   return measure(win);
 }
 
-function fitToFrame(win: Playable, areas: Area[]) {
+function fitToFrame(win: Playable, areas: Area[], { fillWidth, fillHeight, maxZoom }: (typeof FIT)["calm"]) {
   const { documentElement, body } = win.document;
   const main = win.document.querySelector("main");
   if (!main || !areas.length) return;
   let area = union(areas);
-  if (area.bottom - area.top > win.innerHeight * SKIP_FIT_PAGES) return;
-  const firstOnly = areas.length > 1 && (main.dataset.thumbnail === "first" || area.bottom - area.top > win.innerHeight * FILL);
+  if (area.bottom - area.top > win.innerHeight * SKIP_FIT_PAGES) {
+    const size = `${100 / maxZoom}%`;
+    if (maxZoom < 1) Object.assign((win.frameElement as HTMLElement).style, { width: size, height: size, scale: String(maxZoom), transformOrigin: "0 0" });
+    return;
+  }
+  const firstOnly = areas.length > 1 && (main.dataset.thumbnail === "first" || area.bottom - area.top > win.innerHeight * fillHeight);
   if (firstOnly) area = areas[0];
   const { left, right, top, bottom } = area;
-  const zoom = Math.min(MAX_ZOOM, (win.innerWidth * FILL) / (right - left), (win.innerHeight * FILL) / (bottom - top));
+  const zoom = Math.min(maxZoom, (win.innerWidth * fillWidth) / (right - left), (win.innerHeight * fillHeight) / (bottom - top));
   const [x, y] = [(left + right) / 2, (top + bottom) / 2];
   const page = main.getBoundingClientRect();
   const background = win.getComputedStyle(main).backgroundColor;
@@ -91,7 +96,7 @@ function fitToFrame(win: Playable, areas: Area[]) {
   main.style.transform = `translate(${win.innerWidth / 2 - x}px, ${win.innerHeight / 2 - y}px) scale(${zoom})`;
 }
 
-export function LiveThumbnail({ slug, title = "" }: { slug: string; title?: string }) {
+export function LiveThumbnail({ slug, title = "", size = "zoomed" }: { slug: string; title?: string; size?: keyof typeof FIT }) {
   const [ready, setReady] = useState(false);
   const started = useRef(false);
 
@@ -100,9 +105,9 @@ export function LiveThumbnail({ slug, title = "" }: { slug: string; title?: stri
     started.current = true;
     const win = frame.contentWindow as Playable;
     await win.document.fonts.ready;
-    const areas = await measureSettled(win);
+    const areas = await measureSettled(win, FIT[size].settleTries);
     if (!frame.isConnected) return;
-    fitToFrame(win, areas);
+    fitToFrame(win, areas, FIT[size]);
     setReady(true);
   }
 
@@ -116,7 +121,7 @@ export function LiveThumbnail({ slug, title = "" }: { slug: string; title?: stri
       title={title}
       tabIndex={-1}
       onLoad={(e) => settle(e.currentTarget)}
-      className={cn(FRAME, ready ? "opacity-100" : "opacity-0")}
+      className={cn(FRAME, FIT[size].frame, ready ? "opacity-100" : "opacity-0")}
     />
   );
 }
