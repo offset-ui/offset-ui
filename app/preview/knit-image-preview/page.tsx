@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Inter } from "next/font/google";
-import { KnitImagePreview } from "@/components/ui/knit-image-preview";
+import { KnitImagePreview, type KnitImagePreviewProps } from "@/components/ui/knit-image-preview";
+import { useTuned } from "../tuned";
 
 const inter = Inter({ subsets: ["latin"] });
 const PRESETS = [0, 10, 25, 50, 75, 90, 100];
@@ -20,14 +21,15 @@ const RATIOS = [
   { label: "3:4", value: "3 / 4", width: "max-w-[320px]" },
   { label: "9:16", value: "9 / 16", width: "max-w-[260px]" },
 ];
-const SMOOTH = "rounded-lg px-2 py-1.5 text-xs outline-offset-2 [corner-shape:squircle] focus-visible:outline-2 supports-[corner-shape:squircle]:rounded-[14.5px]";
-const CONTROL = `${SMOOTH} border border-black/10 bg-white text-neutral-700 hover:border-black/30 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white`;
+const BUTTON = "h-8 px-2 text-xs [--r:8px]";
+const CONTROL = `${BUTTON} continuous-ring text-neutral-700 [--fill:#fff] [--ring:rgb(0_0_0/0.1)] hover:[--ring:rgb(0_0_0/0.3)] aria-pressed:text-white aria-pressed:[--fill:#171717] aria-pressed:[--ring:#171717]`;
 const SCENE = "/knit-image-preview/gardener.webp";
 const PROMPT = "A bearded gardener in blue boots standing on giant leaves under a clear sky";
 
 const between = ([low, high]: number[]) => low + Math.random() * (high - low);
 
 export default function KnitImagePreviewDemo() {
+  const tuned = useTuned<KnitImagePreviewProps>();
   const [run, setRun] = useState(0);
   const [progress, setProgress] = useState(55);
   const [running, setRunning] = useState(false);
@@ -69,7 +71,7 @@ export default function KnitImagePreviewDemo() {
   return (
     <main data-thumbnail="first" className={`${inter.className} flex min-h-screen flex-col bg-stage min-[560px]:flex-row`}>
       <div className="flex flex-1 items-center justify-center p-5">
-        <KnitImagePreview key={run} status={status} progress={unknown ? undefined : progress} image={done ? SCENE : undefined} alt={PROMPT} prompt={PROMPT} onRetry={retry} onShare={share} aspectRatio={ratio.value} className={ratio.width} />
+        <KnitImagePreview key={run} status={status} progress={unknown ? undefined : progress} image={done ? SCENE : undefined} alt={PROMPT} prompt={PROMPT} onRetry={retry} onShare={share} aspectRatio={ratio.value} className={ratio.width} {...tuned} />
       </div>
       <aside aria-label="Demo controls" className="flex shrink-0 flex-col justify-center gap-3 border-t border-black/5 bg-white p-4 min-[560px]:w-52 min-[560px]:border-l min-[560px]:border-t-0">
         <div role="group" aria-label="Image ratio" className="grid grid-cols-3 gap-1.5 border-b border-black/5 pb-3">
@@ -92,7 +94,7 @@ export default function KnitImagePreviewDemo() {
           ))}
         </div>
         <div className="flex flex-col gap-1.5 border-t border-black/5 pt-3">
-          <button type="button" onClick={generate} className={`${SMOOTH} bg-neutral-900 font-medium text-white hover:bg-neutral-700`}>
+          <button type="button" onClick={generate} className={`${BUTTON} continuous bg-neutral-900 font-medium text-white hover:bg-neutral-700`}>
             Generate
           </button>
           <button type="button" aria-pressed={unknown} onClick={() => setUnknown((value) => !value)} className={CONTROL}>

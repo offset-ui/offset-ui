@@ -34,6 +34,7 @@ const COLORS: ChecklistColors = { surface: "#dbe9ff", accent: "#008cff" };
 const ROW_HEIGHT = 36;
 const BOX = 20;
 const BOX_INSET = 10;
+const CARD_RADIUS = 42;
 const STRIKE = 1;
 const TICK = 0.55;
 const DISSOLVE = 1.8;
@@ -44,7 +45,15 @@ const STRIKE_W = 148;
 const STRIKE_H = 24;
 const TICK_PATH = "M5.6 9.9 L9 13 L15.4 6.5";
 
-const squircle = { cornerShape: "squircle" } as CSSProperties;
+const continuous = (radius: number): CSSProperties => {
+  const s = `min(${radius}px,25%)`;
+  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
+  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
+  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
+};
+
+const OUTER = continuous(CARD_RADIUS);
+const INNER = continuous(CARD_RADIUS - 1);
 
 function readable(bg: string) {
   const m = /^#([0-9a-f]{6})$/i.exec(bg.trim());
@@ -104,19 +113,18 @@ function Row({ item, checked, accent, tick, particleCount, reduce, onToggle }: R
         style={{ width: BOX + BOX_INSET * 2, height: ROW_HEIGHT }}
       >
         <motion.span
-          className="absolute rounded-[6px] ring-offset-1 ring-offset-transparent supports-[corner-shape:squircle]:rounded-[12px]"
+          className="absolute rounded-full ring-offset-1 ring-offset-transparent"
           initial={false}
           animate={{ scale: checked && !reduce ? [1, 1.12, 1] : 1 }}
           transition={{ duration: 0.4, delay: checked ? 0.1 : 0, ease: "easeOut" }}
-          style={{ width: BOX, height: BOX, border: `1px solid ${accent}`, ["--tw-ring-color" as string]: accent, ...squircle }}
+          style={{ width: BOX, height: BOX, border: `1px solid ${accent}`, ["--tw-ring-color" as string]: accent }}
         >
           <span
-            className="absolute inset-0 rounded-[5px] supports-[corner-shape:squircle]:rounded-[11px]"
+            className="absolute inset-0 rounded-full"
             style={{
               background: accent,
               opacity: checked ? 1 : 0,
               transition: reduce ? "none" : `opacity ${checked ? 0.18 : 0.25}s ease-out ${checked ? 0 : TICK * 0.7}s`,
-              ...squircle,
             }}
           />
         </motion.span>
@@ -184,19 +192,15 @@ export function Checklist({ items = ITEMS, checked: controlled, defaultChecked =
   }
 
   return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className="relative inline-flex min-w-[240px] flex-col items-start gap-[5px] rounded-[24px] py-4 pl-6 supports-[corner-shape:squircle]:rounded-[42px]"
-      style={{ background: surface, ...squircle }}
-    >
-      {items.map((item, i) => (
-        <Fragment key={item.id}>
-          {i > 0 && <div aria-hidden className="h-px w-full shrink-0 opacity-15" style={{ background: accent }} />}
-          <Row item={item} checked={value.includes(item.id)} accent={accent} tick={tick} particleCount={particles} reduce={reduce} onToggle={() => toggle(item.id)} />
-        </Fragment>
-      ))}
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[24px] shadow-[inset_0_0_0_1px_#ffffff] supports-[corner-shape:squircle]:rounded-[42px]" style={squircle} />
+    <div role="group" aria-label={ariaLabel} className="inline-flex min-w-[240px] bg-white p-px" style={OUTER}>
+      <div className="flex grow flex-col items-start gap-[5px] py-4 pl-6" style={{ background: surface, ...INNER }}>
+        {items.map((item, i) => (
+          <Fragment key={item.id}>
+            {i > 0 && <div aria-hidden className="h-px w-full shrink-0 opacity-15" style={{ background: accent }} />}
+            <Row item={item} checked={value.includes(item.id)} accent={accent} tick={tick} particleCount={particles} reduce={reduce} onToggle={() => toggle(item.id)} />
+          </Fragment>
+        ))}
+      </div>
     </div>
   );
 }

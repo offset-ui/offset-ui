@@ -43,6 +43,20 @@ const MESSAGES = {
   server: "Something went wrong. Please try again.",
 };
 
+const continuous = (radius: number): CSSProperties => {
+  const s = `min(${radius}px,25%)`;
+  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
+  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
+  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
+};
+const CARD = continuous(24);
+const CARD_INNER = continuous(23);
+const ROW = continuous(20);
+const TILE = continuous(16);
+const FIELD = continuous(10);
+const FIELD_INNER = continuous(9);
+const ITEM = continuous(16);
+const ITEM_INNER = continuous(15);
 const springOr = (reduce: boolean | null, spring: object) => (reduce ? { duration: 0 } : spring);
 
 function useControllableState<T>(controlled: T | undefined, initial: T, onChange?: (value: T) => void) {
@@ -251,159 +265,168 @@ export function SharePanel({
     "--sp-setting-bg": MIX(5),
     "--sp-link-bg": MIX(2),
     "--sp-switch-off": MIX(35),
-    "--sp-input-border-hover": MIX(6),
+    "--sp-input-border-hover": MIX(16),
     "--sp-danger": "#B20202",
   } as CSSProperties;
 
   return (
-    <div className="w-full max-w-[373px] rounded-3xl border bg-[color:var(--sp-bg)] px-4 py-5 [border-color:var(--sp-border)]" style={vars}>
-      <h2 className="text-[20px] font-medium [color:var(--sp-text)]">{title}</h2>
+    <div className="w-full max-w-[373px] p-px" style={{ ...vars, ...CARD, background: "var(--sp-border)" }}>
+      <div className="bg-[color:var(--sp-bg)] px-4 py-5" style={CARD_INNER}>
+        <h2 className="text-[20px] font-medium [color:var(--sp-text)]">{title}</h2>
 
-      <div className="mt-4 flex flex-col gap-2">
-        <div className="flex items-center gap-2.5 rounded-[11px] bg-[color:var(--sp-setting-bg)] p-2.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px]">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--sp-bg)] shadow-[0_2px_6.5px_0_rgba(0,0,0,0.05)] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[16px]">
-            <Asset name="globe" className="size-6" />
+        <div className="mt-4 flex flex-col gap-2">
+          <div className="flex items-center gap-2.5 bg-[color:var(--sp-setting-bg)] p-2.5" style={ROW}>
+            <div className="size-11 shrink-0 drop-shadow-[0_2px_6.5px_rgba(0,0,0,0.05)]">
+              <div className="flex size-full items-center justify-center bg-[color:var(--sp-bg)]" style={TILE}>
+                <Asset name="globe" className="size-6" />
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className={HEADING}>Anyone</p>
+              <p className={cn(BODY, "[color:var(--sp-muted)]")}>Everyone with the link can access</p>
+            </div>
+            <AccessSwitch checked={allowAnyone} onChange={setAllowAnyone} />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <p className={HEADING}>Anyone</p>
-            <p className={cn(BODY, "[color:var(--sp-muted)]")}>Everyone with the link can access</p>
+
+          <div className="flex items-center justify-between gap-2 rounded-full bg-[color:var(--sp-link-bg)] px-2.5 py-[5px]">
+            <p className={cn(BODY, "truncate [color:var(--sp-muted)]")}>{link}</p>
+            <button
+              type="button"
+              onClick={copy}
+              aria-label={copyState === "error" ? "Copy link (failed, try again)" : "Copy link"}
+              className={cn(
+                "shrink-0 rounded outline-none hover:[color:var(--sp-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--sp-text)] focus-visible:ring-offset-2",
+                copyState === "error" ? "[color:var(--sp-danger)]" : "[color:var(--sp-muted)]",
+              )}
+            >
+              {copyState === "copied" && <CheckIcon className="size-5" />}
+              {copyState === "error" && <CautionIcon className="size-5" />}
+              {copyState === "idle" && <Asset name="copy-link" className="size-5" />}
+            </button>
+            <span role="status" className="sr-only">
+              {copyState === "copied" && "Link copied"}
+            </span>
           </div>
-          <AccessSwitch checked={allowAnyone} onChange={setAllowAnyone} />
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-[9px] bg-[color:var(--sp-link-bg)] px-2.5 py-[5px] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px]">
-          <p className={cn(BODY, "truncate [color:var(--sp-muted)]")}>{link}</p>
-          <button
-            type="button"
-            onClick={copy}
-            aria-label={copyState === "error" ? "Copy link (failed, try again)" : "Copy link"}
-            className={cn(
-              "shrink-0 rounded outline-none hover:[color:var(--sp-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--sp-text)] focus-visible:ring-offset-2",
-              copyState === "error" ? "[color:var(--sp-danger)]" : "[color:var(--sp-muted)]",
-            )}
-          >
-            {copyState === "copied" && <CheckIcon className="size-5" />}
-            {copyState === "error" && <CautionIcon className="size-5" />}
-            {copyState === "idle" && <Asset name="copy-link" className="size-5" />}
-          </button>
-          <span role="status" className="sr-only">
-            {copyState === "copied" && "Link copied"}
-          </span>
-        </div>
-      </div>
+        <div
+          className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
+          style={{ gridTemplateRows: allowAnyone ? "0fr" : "1fr" }}
+        >
+          <div inert={allowAnyone} className="-mx-1 -my-1 overflow-hidden px-1 py-1">
+            <div className="flex flex-col gap-4 pt-6">
+              <p className="text-base [color:var(--sp-muted)]">Invite</p>
 
-      <div
-        className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
-        style={{ gridTemplateRows: allowAnyone ? "0fr" : "1fr" }}
-      >
-        <div inert={allowAnyone} className="-mx-1 -my-1 overflow-hidden px-1 py-1">
-          <div className="flex flex-col gap-4 pt-6">
-            <p className="text-base [color:var(--sp-muted)]">Invite</p>
-
-            <div className="flex flex-col gap-2">
-              <form
-                ref={formRef}
-                onSubmit={invite}
-                noValidate
-                className="flex items-center justify-between gap-2 rounded-[10px] border py-1.5 pl-2.5 pr-1.5 transition-[box-shadow,border-color] duration-150 [border-color:var(--sp-border)] [&:hover:not(:focus-within)]:[box-shadow:0_0_0_1.5px_var(--sp-input-border-hover)] focus-within:[border-color:var(--sp-accent)] motion-reduce:transition-none"
-                style={{ borderColor: error === "invalid" ? "var(--sp-danger)" : undefined }}
-              >
-                <div className="relative flex flex-1 flex-wrap items-center gap-1.5 pl-[22px]" onClick={() => inputRef.current?.focus()}>
-                  <Asset name="add-recipient" className="-ml-[22px] size-4 shrink-0" />
-                  <AnimatePresence initial={false}>
-                    {recipients.map((r) => (
-                      <RecipientChip key={r.id} recipient={r} onRemove={() => remove(r.id)} />
-                    ))}
-                  </AnimatePresence>
-                  <input
-                    ref={inputRef}
-                    value={draft}
-                    onChange={(e) => {
-                      setDraft(e.target.value);
-                      setError(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Backspace" && draft === "" && recipients.length > 0) {
-                        e.preventDefault();
-                        remove(recipients[recipients.length - 1].id);
-                      }
-                    }}
-                    placeholder={recipients.length === 0 ? "Enter email address" : undefined}
-                    aria-label="Recipient email"
-                    aria-invalid={error === "invalid"}
-                    aria-describedby={error ? errorId : undefined}
-                    type="email"
-                    autoComplete="off"
-                    name="share-panel-invite-email"
-                    className={cn(BODY, "h-4 min-w-[120px] flex-1 bg-transparent leading-4 text-[color:var(--sp-muted)] outline-none placeholder:[color:var(--sp-muted)]")}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex h-[31px] shrink-0 items-center justify-center gap-0.5 rounded-[8px] bg-[color:var(--sp-accent)] pl-2 pr-3 text-xs font-medium text-[color:var(--sp-bg)] outline-none [corner-shape:squircle] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--sp-accent)] focus-visible:ring-offset-2 disabled:opacity-60 supports-[corner-shape:squircle]:rounded-[14px]"
+              <div className="flex flex-col gap-2">
+                <form
+                  ref={formRef}
+                  onSubmit={invite}
+                  noValidate
+                  className="bg-(--ring) p-px transition-colors duration-150 [--ring:var(--sp-border)] focus-within:[--ring:var(--sp-accent)] [&:hover:not(:focus-within)]:[--ring:var(--sp-input-border-hover)] motion-reduce:transition-none"
+                  style={{ ...FIELD, ...(error === "invalid" && { "--ring": "var(--sp-danger)" }) } as CSSProperties}
                 >
-                  <Asset name="send-invite" className="size-4" />
-                  {submitting ? "Inviting…" : "Invite"}
-                </button>
-              </form>
+                  <div className="flex items-center justify-between gap-2 bg-[color:var(--sp-bg)] py-1.5 pl-2.5 pr-1.5" style={FIELD_INNER}>
+                    <div className="relative flex flex-1 flex-wrap items-center gap-1.5 pl-[22px]" onClick={() => inputRef.current?.focus()}>
+                      <Asset name="add-recipient" className="-ml-[22px] size-4 shrink-0" />
+                      <AnimatePresence initial={false}>
+                        {recipients.map((r) => (
+                          <RecipientChip key={r.id} recipient={r} onRemove={() => remove(r.id)} />
+                        ))}
+                      </AnimatePresence>
+                      <input
+                        ref={inputRef}
+                        value={draft}
+                        onChange={(e) => {
+                          setDraft(e.target.value);
+                          setError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Backspace" && draft === "" && recipients.length > 0) {
+                            e.preventDefault();
+                            remove(recipients[recipients.length - 1].id);
+                          }
+                        }}
+                        placeholder={recipients.length === 0 ? "Enter email address" : undefined}
+                        aria-label="Recipient email"
+                        aria-invalid={error === "invalid"}
+                        aria-describedby={error ? errorId : undefined}
+                        type="email"
+                        autoComplete="off"
+                        name="share-panel-invite-email"
+                        className={cn(BODY, "h-4 min-w-[120px] flex-1 bg-transparent leading-4 text-[color:var(--sp-muted)] outline-none placeholder:[color:var(--sp-muted)]")}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="flex h-[31px] shrink-0 items-center justify-center gap-0.5 rounded-full bg-[color:var(--sp-accent)] pl-2 pr-3 text-xs font-medium text-[color:var(--sp-bg)] outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--sp-accent)] focus-visible:ring-offset-2 disabled:opacity-60"
+                    >
+                      <Asset name="send-invite" className="size-4" />
+                      {submitting ? "Inviting…" : "Invite"}
+                    </button>
+                  </div>
+                </form>
+                <AnimatePresence>
+                  {error && (
+                    <motion.p
+                      id={errorId}
+                      role="alert"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={springOr(reduce, { duration: 0.15 })}
+                      className={cn("flex items-center gap-0.5 text-[10px]", error === "limit" ? "[color:var(--sp-muted)]" : "[color:var(--sp-danger)]")}
+                    >
+                      <CautionIcon className="size-4 shrink-0" />
+                      {error === "limit" ? `You can add up to ${maxRecipients} email invites at once.` : MESSAGES[error]}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+
               <AnimatePresence>
-                {error && (
-                  <motion.p
-                    id={errorId}
-                    role="alert"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={springOr(reduce, { duration: 0.15 })}
-                    className={cn("flex items-center gap-0.5 text-[10px]", error === "limit" ? "[color:var(--sp-muted)]" : "[color:var(--sp-danger)]")}
+                {recipients.length > 0 && (
+                  <motion.ul
+                    initial={{ scale: 0.2, opacity: 0, originX: 0.5, originY: 0 }}
+                    animate={{ scale: 1, opacity: 1, originX: 0.5, originY: 0 }}
+                    exit={{ scale: 0.2, opacity: 0, originX: 0, originY: 0 }}
+                    transition={springOr(reduce, LIST_SPRING)}
+                    className="flex flex-col gap-2"
                   >
-                    <CautionIcon className="size-4 shrink-0" />
-                    {error === "limit" ? `You can add up to ${maxRecipients} email invites at once.` : MESSAGES[error]}
-                  </motion.p>
+                    <AnimatePresence initial={false} mode="popLayout">
+                      {recipients.map((r) => (
+                        <motion.li
+                          key={r.id}
+                          layout
+                          initial={{ opacity: 0, scale: 0.6, y: -8 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.6 }}
+                          transition={springOr(reduce, LIST_SPRING)}
+                          className="bg-(--sp-border) p-px"
+                          style={ITEM}
+                        >
+                          <div className="flex items-center gap-2.5 bg-[color:var(--sp-bg)] px-2.5 py-2" style={ITEM_INNER}>
+                            <Avatar recipient={r} size={40} />
+                            <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                              <p className={cn(HEADING, "truncate")}>{r.name}</p>
+                              <p className={cn(BODY, "truncate [color:var(--sp-muted)]")}>{r.email}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => remove(r.id)}
+                              aria-label={`Remove ${r.name}`}
+                              className={cn(BODY, "shrink-0 [color:var(--sp-danger)] outline-none hover:underline focus-visible:underline")}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </motion.li>
+                      ))}
+                    </AnimatePresence>
+                  </motion.ul>
                 )}
               </AnimatePresence>
             </div>
-
-            <AnimatePresence>
-              {recipients.length > 0 && (
-                <motion.ul
-                  initial={{ scale: 0.2, opacity: 0, originX: 0.5, originY: 0 }}
-                  animate={{ scale: 1, opacity: 1, originX: 0.5, originY: 0 }}
-                  exit={{ scale: 0.2, opacity: 0, originX: 0, originY: 0 }}
-                  transition={springOr(reduce, LIST_SPRING)}
-                  className="flex flex-col gap-2"
-                >
-                  <AnimatePresence initial={false} mode="popLayout">
-                    {recipients.map((r) => (
-                      <motion.li
-                        key={r.id}
-                        layout
-                        initial={{ opacity: 0, scale: 0.6, y: -8 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.6 }}
-                        transition={springOr(reduce, LIST_SPRING)}
-                        className="flex items-center gap-2.5 rounded-[16px] border px-2.5 py-2 [border-color:var(--sp-border)]"
-                      >
-                        <Avatar recipient={r} size={40} />
-                        <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-                          <p className={cn(HEADING, "truncate")}>{r.name}</p>
-                          <p className={cn(BODY, "truncate [color:var(--sp-muted)]")}>{r.email}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => remove(r.id)}
-                          aria-label={`Remove ${r.name}`}
-                          className={cn(BODY, "shrink-0 [color:var(--sp-danger)] outline-none hover:underline focus-visible:underline")}
-                        >
-                          Remove
-                        </button>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </motion.ul>
-              )}
-            </AnimatePresence>
           </div>
         </div>
       </div>

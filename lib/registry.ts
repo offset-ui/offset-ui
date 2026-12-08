@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 
+export type Control = { value: string | number | boolean; options?: string[]; min?: number; max?: number; step?: number };
+
 export type ComponentEntry = {
   slug: string;
   category: string;
@@ -12,6 +14,7 @@ export type ComponentEntry = {
   notes?: string[];
   dependencies?: string[];
   propDocs?: Record<string, string>;
+  controls?: Record<string, Control>;
 };
 
 type Entry = Omit<ComponentEntry, "file" | "assets"> & { assets?: true };
@@ -20,6 +23,7 @@ export type NavItem = Pick<ComponentEntry, "slug" | "name" | "description" | "ca
 const ENTRIES: Entry[] = [
   {
     slug: "knit-image-preview",
+    controls: { showStatus: { value: true } },
     category: "Playful",
     name: "Knit Image Loader (Winter Edition)",
     description: "A winter loading card for AI image generation. Needles knit winter bands from the bottom up as progress arrives, then the fabric blurs away to reveal your picture, with a share button.",
@@ -54,6 +58,7 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "hanging-profile-cards",
+    controls: { swing: { value: 0.5, min: 0, max: 1, step: 0.05 }, tilt: { value: 0.5, min: 0, max: 1, step: 0.05 } },
     category: "Playful",
     name: "Hanging Profile Cards",
     description: "Profile cards hanging from a real physics rope. Brush a card and it sways, tilts towards your cursor and catches a holographic sheen. Drag one and the rope bends, the neighbours sway, and it swings back to rest.",
@@ -82,6 +87,7 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "memory-camera",
+    controls: { scale: { value: 0.7, min: 0.4, max: 0.9, step: 0.05 }, scatter: { value: "loose", options: ["loose", "tidy"] }, tilt: { value: true } },
     category: "Playful",
     name: "Memory Camera",
     description: "A retro camera that prints a stamp-cutout memory on every shutter tap, with a flash, recoil, cursor tilt and a scrapbook row.",
@@ -109,6 +115,7 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "checklist",
+    controls: { particles: { value: 100, min: 0, max: 200, step: 10 } },
     category: "Forms & Inputs",
     name: "Checklist",
     description: "A hand-drawn check-off list: the tick draws itself, a pen scribble strikes the task, and unchecking dissolves it into particles.",
@@ -136,6 +143,7 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "grab-toggle",
+    controls: { size: { value: "medium", options: ["small", "medium", "large"] }, disabled: { value: false } },
     category: "Forms & Inputs",
     name: "Grab Toggle",
     description: "A switch where a cartoon hand reaches in, grabs the knob and drags it across.",
@@ -161,6 +169,7 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "isometric-keyboard",
+    controls: { theme: { value: "light", options: ["light", "dark"] }, keyboard: { value: true } },
     category: "Playful",
     name: "Isometric Keyboard",
     description: "An isometric keyboard whose keys press in a wave that follows the cursor.",
@@ -179,6 +188,7 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "share-panel",
+    controls: { maxRecipients: { value: 5, min: 1, max: 10 } },
     category: "Forms & Inputs",
     name: "Share Panel",
     description: "A share dialog with copy link, an anyone-with-the-link switch and an invite list with animated rows.",
@@ -242,6 +252,7 @@ const frames: MetricsFrame[] = [
   },
   {
     slug: "proximity-scroll-indicator",
+    controls: { position: { value: "top", options: ["top", "bottom"] } },
     category: "Navigation",
     name: "Proximity Scroll Indicator",
     description: "A tiny progress ring that expands into a section navigator, with a hover zoom that follows the cursor.",
@@ -266,6 +277,7 @@ const frames: MetricsFrame[] = [
   },
   {
     slug: "imposter-captcha",
+    controls: { difficulty: { value: "normal", options: ["easy", "normal", "hard"] }, target: { value: 5, min: 3, max: 9 }, duration: { value: 10, min: 5, max: 30 } },
     category: "Forms & Inputs",
     name: "Imposter Captcha",
     description: "A whack-the-imposter verification game: catch the imposters before the timer runs out, then watch the keys collapse into a verified reveal.",
@@ -299,6 +311,8 @@ const frames: MetricsFrame[] = [
 ];
 
 export const COMPONENTS: ComponentEntry[] = ENTRIES.map((entry) => ({ ...entry, file: `components/ui/${entry.slug}.tsx`, assets: entry.assets && `public/${entry.slug}` }));
+
+export const LATEST = COMPONENTS[0];
 
 export const NAV: NavItem[] = COMPONENTS.map(({ slug, name, description, category, isNew }) => ({ slug, name, description, category, isNew }));
 

@@ -2,40 +2,26 @@
 
 :root {
   color-scheme: light;
-  --background: #f9fafc;
-  --foreground: #1d1d1d;
+  --background: #ffffff;
+  --foreground: #17181a;
   --brand: #ff0065;
-  --card: #f6f6f6;
-  --stage: #f1efea;
+  --card: #f7f7f6;
+  --stage: #f1f1f0;
   --hairline: color-mix(in srgb, var(--foreground) 5%, transparent);
   --topbar-h: 3.5rem;
-  --footer-h: 7.8125rem;
+  --strip-h: 2.25rem;
   --display-tracking: -0.09em;
   --display-tracking-italic: -0.075em;
   --radius-control: 8px;
   --radius-badge: 4px;
   --radius-card: 24px;
-}
-
-@media (min-width: 64rem) {
-  :root {
-    --footer-h: 5.3125rem;
-  }
-}
-
-@media (min-width: 48rem) {
-  .hero-clip {
-    overflow: hidden;
-  }
-  .crowd-drop {
-    translate: 0 10%;
-  }
-}
-
-[data-squircle="layer"] {
-  background-color: transparent !important;
-  border-color: transparent !important;
-  isolation: isolate;
+  --ink: #1d1d1d;
+  --ink-muted: rgb(29 29 29 / 0.6);
+  --line: rgb(29 29 29 / 0.2);
+  --wash: #f1f1f1;
+  --info: #3b82f6;
+  --success: #0c5423;
+  --success-soft: #ebf6ee;
 }
 
 @font-face {
@@ -121,14 +107,17 @@
   --color-stage: var(--stage);
   --color-muted: color-mix(in srgb, var(--foreground) 60%, transparent);
   --color-hairline: var(--hairline);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: "SF Compact Brand", system-ui, sans-serif;
   --font-futura: "Futura Brand", sans-serif;
-}
-
-@utility smooth {
-  corner-shape: squircle;
 }
 
 @utility focus-ring {
@@ -140,13 +129,73 @@
 }
 
 @utility soft-fill {
-  --sq-fill: color-mix(in srgb, var(--foreground) 5%, transparent);
-  background-color: var(--sq-fill);
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
   @media (hover: hover) {
     &:hover {
-      --sq-fill: color-mix(in srgb, var(--foreground) 8%, transparent);
+      background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
     }
   }
+}
+
+@layer components {
+  .continuous,
+  .continuous-ring,
+  .continuous-ring::after {
+    --s: min(var(--r), 25%);
+    --a: calc(var(--s) * 0.293);
+    --b: calc(var(--s) * 0.764);
+    --c: calc(var(--s) * 0.943);
+    --d: calc(var(--s) * 1.414);
+    --e: calc(var(--s) * 1.707);
+    --f: calc(var(--s) * 2);
+    --na: calc(var(--a) * -1);
+    --nb: calc(var(--b) * -1);
+    --nc: calc(var(--c) * -1);
+    --nd: calc(var(--d) * -1);
+    --ne: calc(var(--e) * -1);
+    border-radius: var(--s);
+    clip-path: shape(
+      from var(--f) 0,
+      hline to calc(100% - var(--f)),
+      curve by var(--e) var(--a) with var(--c) 0 / var(--d) 0,
+      curve by var(--a) var(--e) with var(--a) var(--a) / var(--a) var(--b),
+      vline to calc(100% - var(--f)),
+      curve by var(--na) var(--e) with 0 var(--c) / 0 var(--d),
+      curve by var(--ne) var(--a) with var(--na) var(--a) / var(--nb) var(--a),
+      hline to var(--f),
+      curve by var(--ne) var(--na) with var(--nc) 0 / var(--nd) 0,
+      curve by var(--na) var(--ne) with var(--na) var(--na) / var(--na) var(--nb),
+      vline to var(--f),
+      curve by var(--a) var(--ne) with 0 var(--nc) / 0 var(--nd),
+      curve by var(--e) var(--na) with var(--a) var(--na) / var(--b) var(--na),
+      close
+    );
+  }
+  .continuous:focus-visible,
+  .continuous-ring:focus-visible,
+  .continuous-ring:focus-visible::after {
+    clip-path: none;
+  }
+  .continuous-ring {
+    --ring: var(--hairline);
+    --fill: var(--card);
+    position: relative;
+    isolation: isolate;
+    background-color: var(--ring);
+  }
+  .continuous-ring::after {
+    --s: min(calc(var(--r) - 1px), 25%);
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background-color: var(--fill);
+    transition: background-color 150ms;
+  }
+}
+
+@utility wordmark {
+  @apply text-lg font-[450] tracking-[-0.08em];
 }
 
 @utility page-title {
@@ -159,6 +208,81 @@
 
 @utility eyebrow {
   @apply font-mono text-xs uppercase tracking-[0.1em];
+}
+
+::view-transition-group(component) {
+  overflow: clip;
+  border-radius: 28px;
+  background: var(--wash);
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(component),
+::view-transition-new(component) {
+  width: 100%;
+  height: 100%;
+}
+::view-transition-old(component),
+html[data-collapsing]::view-transition-new(component) {
+  object-fit: none;
+}
+::view-transition-new(component),
+html[data-collapsing]::view-transition-old(component) {
+  object-fit: contain;
+}
+::view-transition-old(component) {
+  animation-duration: 0.2s;
+}
+::view-transition-new(component),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+html:not([data-collapsing])::view-transition-group(component) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+}
+html:not([data-collapsing])::view-transition-old(component) {
+  animation: card-expand 0.55s cubic-bezier(0.45, 0, 0.15, 1) both;
+  mix-blend-mode: normal;
+}
+html:not([data-collapsing])::view-transition-new(component) {
+  animation: viewer-arrive 0.55s ease both;
+  mix-blend-mode: normal;
+}
+@keyframes card-expand {
+  to {
+    scale: 1.18;
+    object-position: calc(50% - var(--stage-shift)) 50%;
+  }
+}
+@keyframes viewer-arrive {
+  0%,
+  60% {
+    opacity: 0;
+  }
+}
+:root {
+  --stage-shift: 0px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --stage-shift: 130px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+html:has(dialog:modal) {
+  overflow: hidden;
 }
 
 body {
@@ -178,28 +302,35 @@ body {
   }
 }
 
-.card-in {
-  animation: rise 0.6s ease-out both;
-  animation-delay: calc(min(var(--i, 0), 7) * 70ms);
-}
-
-@supports (animation-timeline: view()) {
-  .card-in:nth-child(n + 5) {
-    animation: rise linear both;
-    animation-delay: 0s;
-    animation-timeline: view();
-    animation-range: entry 0% entry 60%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-in {
-    animation: none !important;
-  }
-}
-
 @keyframes drawer-in {
   from {
-    translate: -100% 0;
+    translate: 100% 0;
   }
+}
+
+@keyframes drift {
+  to {
+    translate: 0 6%;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.dot-field {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--foreground) 16%, transparent) 1.2px, transparent 1.7px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 35%, #000 25%, transparent 75%);
+}
+
+.dot-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--brand) 70%, transparent) 1.5px, transparent 2px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(180px circle at var(--x, -999px) var(--y, -999px), #000, transparent);
 }

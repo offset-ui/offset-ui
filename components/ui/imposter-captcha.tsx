@@ -67,9 +67,19 @@ const KEYS = Array.from({ length: 9 }, (_, i) => i);
 const LABELS = [null, "E", "R", "I", "F", "Y", "Y", "O", "U"];
 const KEYCAPS = ["a", "b", "b", "a", "a", "b", "a", "b", "b"];
 
-const squircle = { cornerShape: "squircle" } as CSSProperties;
-const SHADOW = "0px 2px 3px rgba(0,0,0,0.07), 0px 6px 7px rgba(0,0,0,0.1)";
-const NO_SHADOW = "0px 0px 0px rgba(0,0,0,0), 0px 0px 0px rgba(0,0,0,0)";
+const continuous = (radius: number): CSSProperties => {
+  const s = `min(${radius}px,25%)`;
+  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
+  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
+  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
+};
+const CARD_RADIUS = 32;
+const BUTTON_RADIUS = 13.161;
+const CARD = continuous(CARD_RADIUS);
+const BUTTON = continuous(BUTTON_RADIUS);
+const BANNER_INNER = continuous(BUTTON_RADIUS - 1);
+const SHADOW = "drop-shadow(0px 2px 3px rgba(0,0,0,0.07)) drop-shadow(0px 6px 7px rgba(0,0,0,0.1))";
+const NO_SHADOW = "drop-shadow(0px 0px 0px rgba(0,0,0,0)) drop-shadow(0px 0px 0px rgba(0,0,0,0))";
 const RING = "focus-visible:ring-2 focus-visible:ring-(--ring) focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
 
 type Phase = "playing" | "failed" | "verified";
@@ -207,8 +217,8 @@ function Key({ index, assetPath, raised, carriesImposter, collapsed, collapseDel
         aria-label={`Key ${label ?? index + 1}${raised ? ", imposter here" : ""}`}
         aria-hidden={collapsed || undefined}
         tabIndex={collapsed ? -1 : undefined}
-        className={cn("absolute cursor-pointer rounded-[7.5px] outline-none supports-[corner-shape:squircle]:rounded-[13px]", RING)}
-        style={{ left: 0, top: 49, width: KEY_W, height: KEYCAP_H, transformOrigin: "50% 100%", ...squircle }}
+        className={cn("absolute cursor-pointer rounded-[13px] outline-none", RING)}
+        style={{ left: 0, top: 49, width: KEY_W, height: KEYCAP_H, transformOrigin: "50% 100%" }}
         initial={false}
         animate={{ y: raised ? -LIFT : 0 }}
         transition={t(raised ? POP : DUCK)}
@@ -246,6 +256,8 @@ export function ImposterCaptcha({
   const ink = readable(surface);
   const onLight = ink === "#000000";
   const veil = onLight ? "0,0,0" : "255,255,255";
+  const bannerFill = `color-mix(in srgb, rgb(${veil}) 8%, ${surface})`;
+  const bannerRing = `color-mix(in srgb, rgb(${veil}) 20%, ${bannerFill})`;
   const accentInk = readable(accent);
   const copy = {
     title: `Whack ${target} Imposters`,
@@ -365,8 +377,8 @@ export function ImposterCaptcha({
         <motion.div
           role="group"
           aria-label={copy.title}
-          className="relative overflow-hidden rounded-[18px] supports-[corner-shape:squircle]:rounded-[32px]"
-          style={{ width: CARD_W, background: surface, color: ink, "--ring": ink, ...squircle } as CSSProperties}
+          className="relative"
+          style={{ width: CARD_W, background: surface, color: ink, "--ring": ink, ...CARD } as CSSProperties}
           initial={false}
           animate={{ height: failed ? 781 : CARD_H }}
           transition={ui}
@@ -427,37 +439,44 @@ export function ImposterCaptcha({
                 <motion.div
                   key="error"
                   role="alert"
-                  className="absolute flex items-center rounded-[7.5px] border border-solid supports-[corner-shape:squircle]:rounded-[13.16px]"
-                  style={{ left: 12, top: 12, width: FULL_W, height: 40, gap: 10, padding: "10px 12px", background: `rgba(${veil},0.08)`, borderColor: `rgba(${veil},0.2)`, ...squircle }}
+                  className="absolute p-px"
+                  style={{ left: 12, top: 12, width: FULL_W, height: 40, background: bannerRing, ...BUTTON }}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 12, transition: t({ duration: 0.2, delay: 0.06 }) }}
                   transition={t({ ...UI, delay: 0.12 })}
                 >
-                  <Art src={`${assetPath}/alert.svg`} w={18} h={18} style={{ filter: onLight ? "invert(1)" : undefined }} />
-                  <p style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.4 }}>
-                    {capital(plural(missed))} {missed === 1 ? "was" : "were"} left behind.
-                  </p>
+                  <div className="flex size-full items-center" style={{ gap: 10, padding: "9px 11px", background: bannerFill, ...BANNER_INNER }}>
+                    <Art src={`${assetPath}/alert.svg`} w={18} h={18} style={{ filter: onLight ? "invert(1)" : undefined }} />
+                    <p style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.4 }}>
+                      {capital(plural(missed))} {missed === 1 ? "was" : "were"} left behind.
+                    </p>
+                  </div>
                 </motion.div>
               )}
               {failed && (
-                <motion.button
+                <motion.div
                   key="retry"
-                  type="button"
-                  onClick={() => {
-                    restart();
-                    onRetry?.();
-                  }}
-                  className={cn("absolute flex cursor-pointer items-center justify-center rounded-[7.5px] outline-none supports-[corner-shape:squircle]:rounded-[13.161px]", RING)}
-                  style={{ left: 12, top: SLOT_Y, width: FULL_W, height: 51, gap: 3.29, padding: "16.452px 19.742px 16.452px 13.161px", background: accent, color: accentInk, boxShadow: SHADOW, fontSize: 19.742, fontWeight: 500, ...squircle }}
+                  className="absolute"
+                  style={{ left: 12, top: SLOT_Y, width: FULL_W, height: 51, filter: SHADOW }}
                   initial={{ opacity: 0, y: 28 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20, transition: t({ duration: 0.18 }) }}
                   transition={t({ ...UI, delay: 0.28 })}
                 >
-                  {copy.retry}
-                  <Art src={`${assetPath}/restart-${accentInk === "#000000" ? "black" : "white"}.svg`} w={24} h={24} />
-                </motion.button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      restart();
+                      onRetry?.();
+                    }}
+                    className={cn("flex size-full cursor-pointer items-center justify-center outline-none focus-visible:[clip-path:none]!", RING)}
+                    style={{ gap: 3.29, padding: "16.452px 19.742px 16.452px 13.161px", background: accent, color: accentInk, fontSize: 19.742, fontWeight: 500, ...BUTTON }}
+                  >
+                    {copy.retry}
+                    <Art src={`${assetPath}/restart-${accentInk === "#000000" ? "black" : "white"}.svg`} w={24} h={24} />
+                  </button>
+                </motion.div>
               )}
             </AnimatePresence>
 
@@ -478,50 +497,52 @@ export function ImposterCaptcha({
             </motion.div>
 
             <motion.div
-              className="absolute flex items-center justify-center overflow-hidden rounded-[7.5px] supports-[corner-shape:squircle]:rounded-[13.161px]"
-              style={{ right: 12, top: SLOT_Y, height: 51, background: accent, color: accentInk, fontSize: 19.742, fontWeight: 500, ...squircle }}
+              className="absolute"
+              style={{ right: 12, top: SLOT_Y, height: 51 }}
               initial={false}
-              animate={{ width: verified ? FULL_W : PILL_W, opacity: failed ? 0 : 1, boxShadow: verified ? SHADOW : NO_SHADOW }}
+              animate={{ width: verified ? FULL_W : PILL_W, opacity: failed ? 0 : 1, filter: verified ? SHADOW : NO_SHADOW }}
               transition={t({ ...UI, delay: verified ? 0.25 : 0, opacity: { duration: 0.2 } })}
             >
-              <AnimatePresence mode="popLayout" initial={false}>
-                {verified ? (
-                  <motion.span
-                    key="verified"
-                    role="status"
-                    className="flex items-center whitespace-nowrap"
-                    style={{ gap: 3.29 }}
-                    initial={{ opacity: 0, scale: 0.85 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={t({ type: "spring", stiffness: 400, damping: 20, mass: 0.7, delay: 0.5 })}
-                  >
-                    {copy.verified}
-                    <Art src={`${assetPath}/verified.svg`} w={24} h={24} />
-                  </motion.span>
-                ) : (
-                  <motion.span key="count" className="flex whitespace-nowrap" exit={{ opacity: 0, transition: t({ duration: 0.15 }) }}>
-                    <span aria-hidden className="relative inline-flex overflow-hidden">
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span
-                          key={caught}
-                          initial={{ y: "100%", opacity: 0 }}
-                          animate={{ y: "0%", opacity: 1 }}
-                          exit={{ y: "-100%", opacity: 0 }}
-                          transition={t({ type: "spring", stiffness: 420, damping: 30, mass: 0.7 })}
-                        >
-                          {caught}
-                        </motion.span>
-                      </AnimatePresence>
-                    </span>
-                    <span aria-hidden>{counter}</span>
-                    <span role="status" className="sr-only">
-                      {caught}
-                      {counter}
-                    </span>
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              <div className="flex size-full items-center justify-center" style={{ background: accent, color: accentInk, fontSize: 19.742, fontWeight: 500, ...BUTTON }}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {verified ? (
+                    <motion.span
+                      key="verified"
+                      role="status"
+                      className="flex items-center whitespace-nowrap"
+                      style={{ gap: 3.29 }}
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={t({ type: "spring", stiffness: 400, damping: 20, mass: 0.7, delay: 0.5 })}
+                    >
+                      {copy.verified}
+                      <Art src={`${assetPath}/verified.svg`} w={24} h={24} />
+                    </motion.span>
+                  ) : (
+                    <motion.span key="count" className="flex whitespace-nowrap" exit={{ opacity: 0, transition: t({ duration: 0.15 }) }}>
+                      <span aria-hidden className="relative inline-flex overflow-hidden">
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          <motion.span
+                            key={caught}
+                            initial={{ y: "100%", opacity: 0 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={{ y: "-100%", opacity: 0 }}
+                            transition={t({ type: "spring", stiffness: 420, damping: 30, mass: 0.7 })}
+                          >
+                            {caught}
+                          </motion.span>
+                        </AnimatePresence>
+                      </span>
+                      <span aria-hidden>{counter}</span>
+                      <span role="status" className="sr-only">
+                        {caught}
+                        {counter}
+                      </span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </div>
             </motion.div>
           </div>
         </motion.div>

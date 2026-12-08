@@ -17,7 +17,7 @@ Small interactions, big memories. Open-source React components built pixel-for-p
 
 **Live docs and previews: <https://offsetui.vercel.app>**
 
-Every component is a single file with typed props, sensible defaults, keyboard and screen-reader support, and `prefers-reduced-motion` handled. Corners use the iOS-style squircle shape where the browser supports it.
+Every component is a single file with typed props, sensible defaults, keyboard and screen-reader support, and `prefers-reduced-motion` handled. Corners use the continuous (iOS-style) shape, see [Rounded corners](CONTRIBUTING.md#rounded-corners-always-continuous).
 
 ## Components
 
@@ -65,7 +65,7 @@ Open <http://localhost:3000>. Other scripts: `npm run lint`, `npm run typecheck`
 ```
 app/                  docs site (home, /components/[slug]) and /preview/[slug] demo pages
 components/ui/        the components (one file each)
-components/docs/      docs site UI (sidebar, code block, preview frame)
+components/docs/      docs site UI (header, footer, component wall, code block, preview frame)
 lib/registry.ts       list of components shown on the docs site, with their prop descriptions
 lib/site.ts           name, tagline and links
 scripts/              build-crowd.mjs regenerates the home page illustration (npm run crowd -- <Open Peeps Bust folder>)
@@ -81,7 +81,7 @@ If you build with an AI assistant, [`skills/code-audit.md`](skills/code-audit.md
 
 ## Browser support
 
-Modern evergreen browsers. The squircle corner shape (`corner-shape`) falls back to normal rounded corners where it is not supported.
+Modern evergreen browsers. The continuous corner shape (`clip-path: shape()`) needs Chrome or Edge 135, Safari 18.4 or Firefox 148; older browsers show normal rounded corners.
 
 ## Licence and assets
 

@@ -45,7 +45,7 @@ function toRows(members: ts.NodeArray<ts.TypeElement>, defaults: Map<string, str
   }));
 }
 
-export function getProps(entry: Pick<ComponentEntry, "file" | "propDocs">): PropRow[] {
+export function getProps(entry: Pick<ComponentEntry, "file" | "propDocs" | "controls">): PropRow[] {
   const docs = entry.propDocs ?? {};
   const source = ts.createSourceFile(entry.file, readSource(entry.file), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 
@@ -74,8 +74,8 @@ export function getProps(entry: Pick<ComponentEntry, "file" | "propDocs">): Prop
     const groupMembers = named && findTypeMembers(source, named[1]);
     groupMembers?.filter(ts.isPropertySignature).forEach((groupMember) => known.add(memberName(groupMember)));
   }
-  const stale = Object.keys(docs).filter((key) => !known.has(key));
-  if (stale.length) throw new Error(`propDocs for ${entry.file} mention props that do not exist: ${stale.join(", ")}`);
+  const stale = Object.keys({ ...docs, ...entry.controls }).filter((key) => !known.has(key));
+  if (stale.length) throw new Error(`propDocs or controls for ${entry.file} mention props that do not exist: ${stale.join(", ")}`);
 
   return props;
 }
