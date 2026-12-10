@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { Squircle } from "@squircle-js/react";
 import { cn } from "@/lib/utils";
 
 export type ProximitySection = { id: string; label: string };
@@ -39,13 +40,6 @@ const INACTIVE_OPACITY = 0.4;
 const PANEL_SPRING = { type: "spring", stiffness: 380, damping: 30, mass: 0.7 } as const;
 const ROW_SPRING = { stiffness: 420, damping: 32, mass: 0.6 } as const;
 const INSTANT_SPRING = { stiffness: 1000, damping: 100 };
-const continuous = (radius: number): CSSProperties => {
-  const s = `min(${radius}px,25%)`;
-  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
-  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
-  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
-};
-const PANEL = continuous(RADIUS);
 
 const DEFAULT_SECTIONS: ProximitySection[] = [
   { id: "innovative-design-trends", label: "Innovative Design Trends" },
@@ -272,30 +266,34 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: shift * 0.67 }}
             transition={reduce ? { duration: 0.1 } : PANEL_SPRING}
             onAnimationComplete={() => setMeasureTick((t) => t + 1)}
-            style={{ ...card, ...PANEL, padding: PADDING, transformOrigin: top ? "top center" : "bottom center" }}
+            style={{ transformOrigin: top ? "top center" : "bottom center" }}
           >
-            <ul
-              className="flex min-w-max flex-col items-start"
-              onPointerMove={(e) => pointerY.set(e.clientY)}
-              onPointerLeave={() => pointerY.set(Number.POSITIVE_INFINITY)}
-            >
-              {sections.map((sec, i) => (
-                <HeadingRow
-                  key={sec.id}
-                  section={sec}
-                  isActive={(hovered ?? current) === sec.id}
-                  isCurrentSection={current === sec.id}
-                  pointerY={pointerY}
-                  reduce={reduce}
-                  ink={ink}
-                  accent={progress}
-                  index={i}
-                  measureTick={measureTick}
-                  onActivate={() => document.getElementById(sec.id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })}
-                  onMeasure={handleMeasure}
-                />
-              ))}
-            </ul>
+            <Squircle asChild cornerRadius={RADIUS}>
+              <div style={{ ...card, padding: PADDING }}>
+                <ul
+                  className="flex min-w-max flex-col items-start"
+                  onPointerMove={(e) => pointerY.set(e.clientY)}
+                  onPointerLeave={() => pointerY.set(Number.POSITIVE_INFINITY)}
+                >
+                  {sections.map((sec, i) => (
+                    <HeadingRow
+                      key={sec.id}
+                      section={sec}
+                      isActive={(hovered ?? current) === sec.id}
+                      isCurrentSection={current === sec.id}
+                      pointerY={pointerY}
+                      reduce={reduce}
+                      ink={ink}
+                      accent={progress}
+                      index={i}
+                      measureTick={measureTick}
+                      onActivate={() => document.getElementById(sec.id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })}
+                      onMeasure={handleMeasure}
+                    />
+                  ))}
+                </ul>
+              </div>
+            </Squircle>
           </motion.nav>
         )}
       </AnimatePresence>

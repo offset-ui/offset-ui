@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Squircle } from "@squircle-js/react";
 import { COMPONENTS } from "@/lib/registry";
 import { componentsPath, thumbnailPath } from "@/lib/routes";
 import { Button } from "./button";
@@ -13,9 +14,11 @@ export function CopyPanel() {
         <ul className="absolute -left-[10%] -top-[22%] grid w-[120%] grid-cols-4 gap-4 [transform:perspective(1100px)_rotateX(58deg)_rotateZ(-22deg)]">
           {TILES.map((c, i) => (
             <li key={i} className="aspect-[16/10] drop-shadow-[0_12px_16px_rgba(0,0,0,.1)]">
-              <div className="continuous relative size-full bg-card [--r:var(--radius-card)]">
-                <Image src={thumbnailPath(c.slug)} alt="" fill unoptimized className="object-cover" />
-              </div>
+              <Squircle asChild cornerRadius={24}>
+                <div className="relative size-full bg-card">
+                  <Image src={thumbnailPath(c.slug)} alt="" fill unoptimized className="object-cover" />
+                </div>
+              </Squircle>
             </li>
           ))}
         </ul>

@@ -17,7 +17,7 @@ Small interactions, big memories. Open-source React components built pixel-for-p
 
 **Live docs and previews: <https://offsetui.vercel.app>**
 
-Every component is a single file with typed props, sensible defaults, keyboard and screen-reader support, and `prefers-reduced-motion` handled. Corners use the continuous (iOS-style) shape, see [Rounded corners](CONTRIBUTING.md#rounded-corners-always-continuous).
+Every component is a single file with typed props, sensible defaults, keyboard and screen-reader support, and `prefers-reduced-motion` handled. Corners use the continuous (iOS-style) shape from [`@squircle-js/react`](https://www.npmjs.com/package/@squircle-js/react), see [Rounded corners](CONTRIBUTING.md#rounded-corners-always-squircle).
 
 ## Components
 
@@ -38,7 +38,7 @@ Live previews and code for each one are on the docs site (this repo): run it loc
 
 ## Use a component in your project
 
-1. Install the dependencies (once per project): `npm install motion clsx tailwind-merge`. Requires React 19 and Tailwind CSS v4. A component that needs another package lists it on its page.
+1. Install the dependencies (once per project): `npm install motion clsx tailwind-merge @squircle-js/react`. Requires React 19 and Tailwind CSS v4. A component that needs another package lists it on its page.
 2. Add the `cn` helper from [`lib/utils.ts`](lib/utils.ts).
 3. Copy the component file from [`components/ui`](components/ui) into your project. If the docs page for it lists an artwork folder, copy that folder from [`public`](public) too.
 4. Import it and use it. Every prop is optional.
@@ -81,7 +81,7 @@ If you build with an AI assistant, [`skills/code-audit.md`](skills/code-audit.md
 
 ## Browser support
 
-Modern evergreen browsers. The continuous corner shape (`clip-path: shape()`) needs Chrome or Edge 135, Safari 18.4 or Firefox 148; older browsers show normal rounded corners.
+Modern evergreen browsers. The continuous corner shape is drawn in the browser, so corners are normally rounded until JavaScript has loaded.
 
 ## Licence and assets
 

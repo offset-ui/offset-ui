@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Offset UI. Keep this notice with any copy of this file.
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Squircle } from "@squircle-js/react";
 import { cn } from "@/lib/utils";
 
 export type KnitStatus = "idle" | "generating" | "completed" | "error";
@@ -62,15 +63,6 @@ const LINEN = `url("data:image/svg+xml,${encodeURIComponent(
     .join("")}</svg>`,
 )}")`;
 
-const continuous = (radius: number): CSSProperties => {
-  const s = `min(${radius}px,25%)`;
-  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
-  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
-  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
-};
-const CARD = continuous(CARD_RADIUS);
-const PANEL = continuous(16);
-const RETRY = continuous(8);
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const smooth = (value: number) => value * value * (3 - 2 * value);
 const wrap = (value: number, size: number) => ((value % size) + size) % size;
@@ -363,7 +355,7 @@ export function KnitImagePreview({ status = "idle", progress, image, alt = "Gene
 
   const panel = !showStatus && phase === "error";
   const statusRow = (
-    <div className={showStatus ? "mt-3 flex min-h-10 items-center justify-between gap-3 px-1.5 text-[#1d1d1d]" : panel ? "flex items-center justify-between gap-3 bg-white py-2 pl-3 pr-2 text-[#1d1d1d]" : "sr-only"} style={panel ? PANEL : undefined}>
+    <div className={showStatus ? "mt-3 flex min-h-10 items-center justify-between gap-3 px-1.5 text-[#1d1d1d]" : panel ? "flex items-center justify-between gap-3 bg-white py-2 pl-3 pr-2 text-[#1d1d1d]" : "sr-only"}>
       <div className="min-w-0 flex-1">
         <p className="flex items-center justify-between gap-2 text-base font-medium leading-5">
           <span role="status" className={cn(phase === "error" && "max-w-40")}>
@@ -378,79 +370,91 @@ export function KnitImagePreview({ status = "idle", progress, image, alt = "Gene
         {showStatus && prompt && !shown && phase !== "error" && <p className="mt-0.5 truncate text-sm leading-4 text-[#1d1d1d]/60">Prompt: {prompt}</p>}
       </div>
       {phase === "error" && onRetry && (
-        <button type="button" onClick={onRetry} className="shrink-0 bg-[#1d1d1d] px-3 py-2 text-xs font-medium leading-4 text-white outline-offset-2 focus-visible:outline-2 focus-visible:[clip-path:none]!" style={RETRY}>
-          Try again
-        </button>
+        <Squircle asChild cornerRadius={8}>
+          <button type="button" onClick={onRetry} className="shrink-0 bg-[#1d1d1d] px-3 py-2 text-xs font-medium leading-4 text-white outline-offset-2 focus-visible:outline-2 focus-visible:[clip-path:none]!">
+            Try again
+          </button>
+        </Squircle>
       )}
     </div>
   );
 
   return (
     <div className={cn("relative w-full", className)}>
-      <div ref={root} className="relative w-full" style={{ aspectRatio, background: linen, ...CARD }}>
-        {image && <img key={status} ref={picture} src={image} decoding="async" alt={shown ? alt : ""} onError={() => setFailed(image)} className="absolute inset-0 size-full object-cover" />}
-        <div ref={fabric} hidden={shown} className={cn("absolute inset-0", phase === "error" && "brightness-95 saturate-50 transition-[filter] duration-500")} style={{ background: `${LINEN}, ${linen}` }}>
-          <canvas ref={canvas} aria-hidden className="block size-full" />
-        </div>
-        <svg ref={tools} aria-hidden className={cn("pointer-events-none absolute inset-0 size-full", shown && "hidden")}>
-          <linearGradient id={steel} x2="0" y2="1">
-            {STEEL.map(([offset, color]) => (
-              <stop key={offset} offset={offset} stopColor={color} />
-            ))}
-          </linearGradient>
-          <radialGradient id={knob} cx="0.35" cy="0.3" r="0.75">
-            <stop stopColor="#b4b4c0" />
-            <stop offset="0.45" stopColor="#34343b" />
-            <stop offset="1" stopColor="#0e0e11" />
-          </radialGradient>
-          <path ref={feed} fill="none" stroke={yarn} strokeWidth="1.4" strokeLinecap="round" />
-          <g ref={ball} fill="none" strokeLinecap="round">
-            <circle r="1" fill={yarn} />
-            <path d={BALL_WINDS} stroke="#000" strokeOpacity="0.3" strokeWidth="0.09" />
-            <path d="M-.62-.44A.76.76 0 0 1 .12-.76" stroke="#fff" strokeOpacity="0.5" strokeWidth="0.16" />
-          </g>
-          {[0, 1].map((i) => (
-            <path
-              key={i}
-              ref={(element) => {
-                threads.current[i] = element;
-              }}
-              fill="none"
-              stroke={yarn}
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          ))}
-          {[0, 1].map((i) => (
-            <g
-              key={i}
-              ref={(element) => {
-                needles.current[i] = element;
-              }}
-              style={{ filter: "drop-shadow(0 3px 2px rgba(60,40,20,0.28))" }}
-            >
-              <path fill={`url(#${steel})`} />
-              <circle fill={`url(#${knob})`} />
-              {Array.from({ length: LOOPS }, (_, k) => (
-                <path key={k} fill="none" stroke={yarn} strokeLinecap="round" />
+      <Squircle asChild cornerRadius={CARD_RADIUS}>
+        <div ref={root} className="relative w-full" style={{ aspectRatio, background: linen }}>
+          {image && <img key={status} ref={picture} src={image} decoding="async" alt={shown ? alt : ""} onError={() => setFailed(image)} className="absolute inset-0 size-full object-cover" />}
+          <div ref={fabric} hidden={shown} className={cn("absolute inset-0", phase === "error" && "brightness-95 saturate-50 transition-[filter] duration-500")} style={{ background: `${LINEN}, ${linen}` }}>
+            <canvas ref={canvas} aria-hidden className="block size-full" />
+          </div>
+          <svg ref={tools} aria-hidden className={cn("pointer-events-none absolute inset-0 size-full", shown && "hidden")}>
+            <linearGradient id={steel} x2="0" y2="1">
+              {STEEL.map(([offset, color]) => (
+                <stop key={offset} offset={offset} stopColor={color} />
               ))}
+            </linearGradient>
+            <radialGradient id={knob} cx="0.35" cy="0.3" r="0.75">
+              <stop stopColor="#b4b4c0" />
+              <stop offset="0.45" stopColor="#34343b" />
+              <stop offset="1" stopColor="#0e0e11" />
+            </radialGradient>
+            <path ref={feed} fill="none" stroke={yarn} strokeWidth="1.4" strokeLinecap="round" />
+            <g ref={ball} fill="none" strokeLinecap="round">
+              <circle r="1" fill={yarn} />
+              <path d={BALL_WINDS} stroke="#000" strokeOpacity="0.3" strokeWidth="0.09" />
+              <path d="M-.62-.44A.76.76 0 0 1 .12-.76" stroke="#fff" strokeOpacity="0.5" strokeWidth="0.16" />
             </g>
-          ))}
-        </svg>
-        {shown && onShare && (
-          <button
-            type="button"
-            aria-label="Share image"
-            onClick={onShare}
-            className={cn("absolute bottom-[9px] right-[9px] size-7 rounded-full bg-black/20 text-white backdrop-blur-[6px] transition-[opacity,background-color] duration-500 after:absolute after:-inset-2 hover:bg-black/35 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white", revealed === "knitted" && "starting:opacity-0")}
-          >
-            <svg aria-hidden viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-full">
-              <path d={SHARE_ICON} transform="translate(8 8)" />
-            </svg>
-          </button>
-        )}
-      </div>
-      {panel ? <div className="absolute inset-x-3 bottom-3 drop-shadow-sm">{statusRow}</div> : statusRow}
+            {[0, 1].map((i) => (
+              <path
+                key={i}
+                ref={(element) => {
+                  threads.current[i] = element;
+                }}
+                fill="none"
+                stroke={yarn}
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            ))}
+            {[0, 1].map((i) => (
+              <g
+                key={i}
+                ref={(element) => {
+                  needles.current[i] = element;
+                }}
+                style={{ filter: "drop-shadow(0 3px 2px rgba(60,40,20,0.28))" }}
+              >
+                <path fill={`url(#${steel})`} />
+                <circle fill={`url(#${knob})`} />
+                {Array.from({ length: LOOPS }, (_, k) => (
+                  <path key={k} fill="none" stroke={yarn} strokeLinecap="round" />
+                ))}
+              </g>
+            ))}
+          </svg>
+          {shown && onShare && (
+            <button
+              type="button"
+              aria-label="Share image"
+              onClick={onShare}
+              className={cn("absolute bottom-[9px] right-[9px] size-7 rounded-full bg-black/20 text-white backdrop-blur-[6px] transition-[opacity,background-color] duration-500 after:absolute after:-inset-2 hover:bg-black/35 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white", revealed === "knitted" && "starting:opacity-0")}
+            >
+              <svg aria-hidden viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-full">
+                <path d={SHARE_ICON} transform="translate(8 8)" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </Squircle>
+      {panel ? (
+        <div className="absolute inset-x-3 bottom-3 drop-shadow-sm">
+          <Squircle asChild cornerRadius={16}>
+            {statusRow}
+          </Squircle>
+        </div>
+      ) : (
+        statusRow
+      )}
       {phase === "generating" && <div role="progressbar" aria-label="Image generation" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="sr-only" />}
     </div>
   );

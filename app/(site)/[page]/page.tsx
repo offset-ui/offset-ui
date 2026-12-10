@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Squircle } from "@squircle-js/react";
 import { BackLink } from "@/components/docs/back-link";
 import { SmartLink } from "@/components/docs/smart-link";
 import { PAGES } from "@/lib/pages";
@@ -44,7 +45,11 @@ export default async function InfoPage({ params }: PageProps<"/[page]">) {
             <section key={section.heading ?? i} className="space-y-3 text-[15px] leading-6 text-stone-600">
               {section.heading && <h2 className="section-title text-foreground">{section.heading}</h2>}
               {section.text?.map((text) => <p key={text}><Inline text={text} /></p>)}
-              {section.code && <code className="continuous block overflow-x-auto bg-card px-4 py-3 font-mono text-[13px] text-foreground [--r:12px]">{section.code}</code>}
+              {section.code && (
+                <Squircle asChild cornerRadius={12}>
+                  <code className="block overflow-x-auto bg-card px-4 py-3 font-mono text-[13px] text-foreground">{section.code}</code>
+                </Squircle>
+              )}
               {section.list && (
                 <ul className="list-disc space-y-1.5 pl-5">
                   {section.list.map((item) => <li key={item}><Inline text={item} /></li>)}

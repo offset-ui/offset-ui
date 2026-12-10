@@ -12,7 +12,6 @@
   --strip-h: 2.25rem;
   --display-tracking: -0.09em;
   --display-tracking-italic: -0.075em;
-  --radius-control: 8px;
   --radius-badge: 4px;
   --radius-card: 24px;
   --ink: #1d1d1d;
@@ -137,61 +136,9 @@
   }
 }
 
-@layer components {
-  .continuous,
-  .continuous-ring,
-  .continuous-ring::after {
-    --s: min(var(--r), 25%);
-    --a: calc(var(--s) * 0.293);
-    --b: calc(var(--s) * 0.764);
-    --c: calc(var(--s) * 0.943);
-    --d: calc(var(--s) * 1.414);
-    --e: calc(var(--s) * 1.707);
-    --f: calc(var(--s) * 2);
-    --na: calc(var(--a) * -1);
-    --nb: calc(var(--b) * -1);
-    --nc: calc(var(--c) * -1);
-    --nd: calc(var(--d) * -1);
-    --ne: calc(var(--e) * -1);
-    border-radius: var(--s);
-    clip-path: shape(
-      from var(--f) 0,
-      hline to calc(100% - var(--f)),
-      curve by var(--e) var(--a) with var(--c) 0 / var(--d) 0,
-      curve by var(--a) var(--e) with var(--a) var(--a) / var(--a) var(--b),
-      vline to calc(100% - var(--f)),
-      curve by var(--na) var(--e) with 0 var(--c) / 0 var(--d),
-      curve by var(--ne) var(--a) with var(--na) var(--a) / var(--nb) var(--a),
-      hline to var(--f),
-      curve by var(--ne) var(--na) with var(--nc) 0 / var(--nd) 0,
-      curve by var(--na) var(--ne) with var(--na) var(--na) / var(--na) var(--nb),
-      vline to var(--f),
-      curve by var(--a) var(--ne) with 0 var(--nc) / 0 var(--nd),
-      curve by var(--e) var(--na) with var(--a) var(--na) / var(--b) var(--na),
-      close
-    );
-  }
-  .continuous:focus-visible,
-  .continuous-ring:focus-visible,
-  .continuous-ring:focus-visible::after {
-    clip-path: none;
-  }
-  .continuous-ring {
-    --ring: var(--hairline);
-    --fill: var(--card);
-    position: relative;
-    isolation: isolate;
-    background-color: var(--ring);
-  }
-  .continuous-ring::after {
-    --s: min(calc(var(--r) - 1px), 25%);
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: -1;
-    background-color: var(--fill);
-    transition: background-color 150ms;
-  }
+/* The squircle clip would also cut off the focus ring, so it is lifted during keyboard focus. */
+[data-squircle]:focus-visible {
+  clip-path: none !important;
 }
 
 @utility wordmark {

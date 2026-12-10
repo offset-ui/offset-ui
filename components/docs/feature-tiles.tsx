@@ -1,3 +1,4 @@
+import { Squircle } from "@squircle-js/react";
 import { LATEST } from "@/lib/registry";
 import { CopyForAi } from "./page-actions";
 import { Panel } from "./panel";
@@ -26,11 +27,13 @@ export function FeatureTiles() {
       <Tile title="Copy for AI" text="The prompt and the code for every component, ready for your agent.">
         <div className="w-full max-w-60 space-y-4">
           <div className="drop-shadow-[0_8px_12px_rgba(0,0,0,.08)]">
-            <div className="continuous space-y-2 bg-white p-4 [--r:16px]">
-              {PROMPT_LINES.map((width) => (
-                <span key={width} className={`block h-2 rounded-full bg-foreground/10 ${width}`} />
-              ))}
-            </div>
+            <Squircle asChild cornerRadius={16}>
+              <div className="space-y-2 bg-white p-4">
+                {PROMPT_LINES.map((width) => (
+                  <span key={width} className={`block h-2 rounded-full bg-foreground/10 ${width}`} />
+                ))}
+              </div>
+            </Squircle>
           </div>
           <div className="flex justify-center">
             <CopyForAi slug={LATEST.slug} />
@@ -51,13 +54,18 @@ export function FeatureTiles() {
       </Tile>
       <Tile title="Built from Figma" text="Every corner, shadow and spring matches the design.">
         <div className="flex items-end gap-5">
-          {[
-            ["Round", "rounded-[28px]"],
-            ["Continuous", "continuous [--r:28px]"],
-          ].map(([label, shape]) => (
+          {([
+            ["Round", <div key="round" className="size-28 rounded-[28px] bg-white" />],
+            [
+              "Continuous",
+              <Squircle key="continuous" asChild cornerRadius={28}>
+                <div className="size-28 bg-white" />
+              </Squircle>,
+            ],
+          ] as const).map(([label, shape]) => (
             <div key={label} className="space-y-2 text-center text-xs text-muted">
               <div className="drop-shadow-[0_8px_12px_rgba(0,0,0,.1)] transition-transform duration-500 group-hover:rotate-6">
-                <div className={`size-28 bg-white ${shape}`} />
+                {shape}
               </div>
               {label}
             </div>

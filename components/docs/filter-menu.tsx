@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import Image from "next/image";
+import { Squircle } from "@squircle-js/react";
 
 type FilterMenuProps = { label: string; value: string; options: string[]; onChange: (value: string) => void };
 
@@ -22,22 +23,29 @@ export function FilterMenu({ label, value, options, onChange }: FilterMenuProps)
         <Image aria-hidden src="/icons/chevron-down.svg" alt="" width={16} height={16} className="transition-transform duration-200 group-has-[:popover-open]:rotate-180 motion-reduce:transition-none" />
       </button>
       <div id={id} popover="auto" className={POPOVER}>
-        <div className="continuous-ring p-1.5 [--fill:var(--background)] [--r:16px] [--ring:rgb(29_29_29/0.08)]">
-          {options.map((option) => (
-            <button
-              key={option}
-              type="button"
-              popoverTarget={id}
-              popoverTargetAction="hide"
-              aria-pressed={option === value}
-              onClick={() => onChange(option)}
-              className="continuous flex h-9 w-full items-center justify-between gap-6 whitespace-nowrap px-3 text-left text-sm tracking-[-0.1px] transition-colors [--r:10px] focus-ring hover:bg-wash"
-            >
-              {option}
-              {option === value && <span aria-hidden>✓</span>}
-            </button>
-          ))}
-        </div>
+        <Squircle asChild cornerRadius={16}>
+          <div className="bg-[rgb(29_29_29/0.08)] p-px">
+            <Squircle asChild cornerRadius={15}>
+              <div className="bg-background p-[5px]">
+                {options.map((option) => (
+                  <Squircle key={option} asChild cornerRadius={10}>
+                    <button
+                      type="button"
+                      popoverTarget={id}
+                      popoverTargetAction="hide"
+                      aria-pressed={option === value}
+                      onClick={() => onChange(option)}
+                      className="flex h-9 w-full items-center justify-between gap-6 whitespace-nowrap px-3 text-left text-sm tracking-[-0.1px] transition-colors focus-ring hover:bg-wash"
+                    >
+                      {option}
+                      {option === value && <span aria-hidden>✓</span>}
+                    </button>
+                  </Squircle>
+                ))}
+              </div>
+            </Squircle>
+          </div>
+        </Squircle>
       </div>
     </div>
   );

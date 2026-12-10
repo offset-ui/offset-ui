@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { Inter } from "next/font/google";
+import { Squircle } from "@squircle-js/react";
 import { KnitImagePreview, type KnitImagePreviewProps } from "@/components/ui/knit-image-preview";
+import { cn } from "@/lib/utils";
 import { useTuned } from "../tuned";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -21,10 +23,23 @@ const RATIOS = [
   { label: "3:4", value: "3 / 4", width: "max-w-[320px]" },
   { label: "9:16", value: "9 / 16", width: "max-w-[260px]" },
 ];
-const BUTTON = "h-8 px-2 text-xs [--r:8px]";
-const CONTROL = `${BUTTON} continuous-ring text-neutral-700 [--fill:#fff] [--ring:rgb(0_0_0/0.1)] hover:[--ring:rgb(0_0_0/0.3)] aria-pressed:text-white aria-pressed:[--fill:#171717] aria-pressed:[--ring:#171717]`;
+const BUTTON = "h-8 px-2 text-xs";
+const CONTROL = `${BUTTON} relative isolate bg-(--ring) text-neutral-700 [--fill:#fff] [--ring:rgb(0_0_0/0.1)] hover:[--ring:rgb(0_0_0/0.3)] aria-pressed:text-white aria-pressed:[--fill:#171717] aria-pressed:[--ring:#171717]`;
 const SCENE = "/knit-image-preview/gardener.webp";
 const PROMPT = "A bearded gardener in blue boots standing on giant leaves under a clear sky";
+
+function Control({ className, children, ...props }: ComponentProps<"button">) {
+  return (
+    <Squircle asChild cornerRadius={8}>
+      <button type="button" {...props} className={cn(CONTROL, className)}>
+        <Squircle asChild cornerRadius={7}>
+          <span aria-hidden className="absolute inset-px -z-10 bg-(--fill) transition-colors" />
+        </Squircle>
+        {children}
+      </button>
+    </Squircle>
+  );
+}
 
 const between = ([low, high]: number[]) => low + Math.random() * (high - low);
 
@@ -76,9 +91,9 @@ export default function KnitImagePreviewDemo() {
       <aside aria-label="Demo controls" className="flex shrink-0 flex-col justify-center gap-3 border-t border-black/5 bg-white p-4 min-[560px]:w-52 min-[560px]:border-l min-[560px]:border-t-0">
         <div role="group" aria-label="Image ratio" className="grid grid-cols-3 gap-1.5 border-b border-black/5 pb-3">
           {RATIOS.map((option) => (
-            <button key={option.label} type="button" aria-pressed={ratio === option} onClick={() => setRatio(option)} className={`${CONTROL} tabular-nums`}>
+            <Control key={option.label} aria-pressed={ratio === option} onClick={() => setRatio(option)} className="tabular-nums">
               {option.label}
-            </button>
+            </Control>
           ))}
         </div>
         <p className="flex items-center justify-between text-xs font-medium text-neutral-900">
@@ -88,21 +103,23 @@ export default function KnitImagePreviewDemo() {
         <input type="range" aria-label="Generation progress" min={0} max={100} value={Math.round(progress)} onChange={(event) => jump(Number(event.target.value))} className="w-full accent-neutral-900" />
         <div className="grid grid-cols-4 gap-1.5">
           {PRESETS.map((value) => (
-            <button key={value} type="button" onClick={() => jump(value)} className={`${CONTROL} px-0! tabular-nums`}>
+            <Control key={value} onClick={() => jump(value)} className="px-0! tabular-nums">
               {value}%
-            </button>
+            </Control>
           ))}
         </div>
         <div className="flex flex-col gap-1.5 border-t border-black/5 pt-3">
-          <button type="button" onClick={generate} className={`${BUTTON} continuous bg-neutral-900 font-medium text-white hover:bg-neutral-700`}>
-            Generate
-          </button>
-          <button type="button" aria-pressed={unknown} onClick={() => setUnknown((value) => !value)} className={CONTROL}>
+          <Squircle asChild cornerRadius={8}>
+            <button type="button" onClick={generate} className={`${BUTTON} bg-neutral-900 font-medium text-white hover:bg-neutral-700`}>
+              Generate
+            </button>
+          </Squircle>
+          <Control aria-pressed={unknown} onClick={() => setUnknown((value) => !value)}>
             Unknown progress
-          </button>
-          <button type="button" onClick={() => setFailed(true)} className={CONTROL}>
+          </Control>
+          <Control onClick={() => setFailed(true)}>
             Fail
-          </button>
+          </Control>
         </div>
         <p role="status" className="h-4 text-center text-xs text-neutral-500">
           {note}

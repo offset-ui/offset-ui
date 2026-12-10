@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Offset UI. Keep this notice with any copy of this file.
 "use client";
 
-import { Fragment, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useRef, useState } from "react";
+import { Squircle } from "@squircle-js/react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -45,15 +46,7 @@ const STRIKE_W = 148;
 const STRIKE_H = 24;
 const TICK_PATH = "M5.6 9.9 L9 13 L15.4 6.5";
 
-const continuous = (radius: number): CSSProperties => {
-  const s = `min(${radius}px,25%)`;
-  const at = (quarter: number, [x, y]: number[]) => [[x, y], [-y, x], [-x, -y], [y, -x]][quarter].map((k) => `calc(${s}*${k})`).join(" ");
-  const corner = (quarter: number) => [[[1.707, 0.293], [0.943, 0], [1.414, 0]], [[0.293, 1.707], [0.293, 0.293], [0.293, 0.764]]].map(([end, c1, c2]) => `curve by ${at(quarter, end)} with ${at(quarter, c1)} / ${at(quarter, c2)}`).join(",");
-  return { borderRadius: radius, clipPath: `shape(from calc(${s}*2) 0,hline to calc(100% - ${s}*2),${corner(0)},vline to calc(100% - ${s}*2),${corner(1)},hline to calc(${s}*2),${corner(2)},vline to calc(${s}*2),${corner(3)},close)` };
-};
 
-const OUTER = continuous(CARD_RADIUS);
-const INNER = continuous(CARD_RADIUS - 1);
 
 function readable(bg: string) {
   const m = /^#([0-9a-f]{6})$/i.exec(bg.trim());
@@ -192,15 +185,19 @@ export function Checklist({ items = ITEMS, checked: controlled, defaultChecked =
   }
 
   return (
-    <div role="group" aria-label={ariaLabel} className="inline-flex min-w-[240px] bg-white p-px" style={OUTER}>
-      <div className="flex grow flex-col items-start gap-[5px] py-4 pl-6" style={{ background: surface, ...INNER }}>
-        {items.map((item, i) => (
-          <Fragment key={item.id}>
-            {i > 0 && <div aria-hidden className="h-px w-full shrink-0 opacity-15" style={{ background: accent }} />}
-            <Row item={item} checked={value.includes(item.id)} accent={accent} tick={tick} particleCount={particles} reduce={reduce} onToggle={() => toggle(item.id)} />
-          </Fragment>
-        ))}
+    <Squircle asChild cornerRadius={CARD_RADIUS}>
+      <div role="group" aria-label={ariaLabel} className="inline-flex min-w-[240px] bg-white p-px">
+        <Squircle asChild cornerRadius={CARD_RADIUS - 1}>
+          <div className="flex grow flex-col items-start gap-[5px] py-4 pl-6" style={{ background: surface }}>
+            {items.map((item, i) => (
+              <Fragment key={item.id}>
+                {i > 0 && <div aria-hidden className="h-px w-full shrink-0 opacity-15" style={{ background: accent }} />}
+                <Row item={item} checked={value.includes(item.id)} accent={accent} tick={tick} particleCount={particles} reduce={reduce} onToggle={() => toggle(item.id)} />
+              </Fragment>
+            ))}
+          </div>
+        </Squircle>
       </div>
-    </div>
+    </Squircle>
   );
 }
