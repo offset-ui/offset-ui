@@ -139,16 +139,12 @@
   clip-path: none !important;
 }
 
+@utility pill {
+  @apply flex h-10 items-center gap-2 rounded-full bg-tint px-5 text-sm font-medium tracking-normal text-ink focus-ring;
+}
+
 @utility wordmark {
   @apply text-lg font-[450] tracking-[-0.08em];
-}
-
-@utility page-title {
-  @apply text-4xl font-normal tracking-[-0.07em] md:text-[42px];
-}
-
-@utility section-title {
-  @apply text-lg font-medium tracking-[-0.02em];
 }
 
 @utility eyebrow {
