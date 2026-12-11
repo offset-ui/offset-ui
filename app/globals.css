@@ -16,11 +16,10 @@
   --radius-card: 24px;
   --ink: #1d1d1d;
   --ink-muted: rgb(29 29 29 / 0.6);
-  --line: rgb(29 29 29 / 0.2);
   --wash: #f1f1f1;
-  --info: #3b82f6;
-  --success: #0c5423;
-  --success-soft: #ebf6ee;
+  --tint: rgb(48 48 48 / 0.05);
+  --hint: rgb(48 48 48 / 0.6);
+  --edge: rgb(48 48 48 / 0.1);
 }
 
 @font-face {
@@ -108,11 +107,10 @@
   --color-hairline: var(--hairline);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
-  --color-line: var(--line);
   --color-wash: var(--wash);
-  --color-info: var(--info);
-  --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
+  --color-tint: var(--tint);
+  --color-hint: var(--hint);
+  --color-edge: var(--edge);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: "SF Compact Brand", system-ui, sans-serif;
@@ -238,6 +236,12 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -264,6 +268,26 @@ body {
 @keyframes draw {
   from {
     stroke-dashoffset: 1;
+  }
+}
+
+.faq {
+  interpolate-size: allow-keywords;
+}
+
+.faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.2s, content-visibility 0.2s allow-discrete;
+}
+
+.faq[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content {
+    transition: none;
   }
 }
 

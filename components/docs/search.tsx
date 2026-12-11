@@ -6,7 +6,7 @@ import { Squircle } from "@squircle-js/react";
 import type { NavItem } from "@/lib/registry";
 import { componentPath } from "@/lib/routes";
 
-export function Search({ items, className, children }: { items: NavItem[]; className: string; children: ReactNode }) {
+export function Search({ items, className, pill, children }: { items: NavItem[]; className: string; pill?: boolean; children: ReactNode }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
@@ -33,18 +33,15 @@ export function Search({ items, className, children }: { items: NavItem[]; class
     router.push(componentPath(slug), { scroll: false });
   };
 
+  const trigger = (
+    <button type="button" onClick={() => dialog.current?.showModal()} aria-label="Search components" className={className}>
+      {children}
+    </button>
+  );
+
   return (
     <>
-      <Squircle asChild cornerRadius={8}>
-        <button
-          type="button"
-          onClick={() => dialog.current?.showModal()}
-          aria-label="Search components"
-          className={className}
-        >
-          {children}
-        </button>
-      </Squircle>
+      {pill ? trigger : <Squircle asChild cornerRadius={8}>{trigger}</Squircle>}
 
       <dialog
         ref={dialog}

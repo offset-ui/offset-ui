@@ -17,7 +17,7 @@ export function FilterMenu({ label, value, options, onChange }: FilterMenuProps)
         type="button"
         popoverTarget={id}
         aria-label={`${label}: ${value}`}
-        className="flex h-9 items-center gap-1 rounded-full bg-wash px-4 text-sm tracking-[-0.1px] text-ink transition-colors duration-150 focus-ring group-has-[:popover-open]:bg-ink/10 hover:bg-ink/10"
+        className="flex h-9 items-center gap-1 rounded-full bg-tint px-4 text-sm tracking-[-0.1px] text-ink transition-colors duration-150 focus-ring group-has-[:popover-open]:bg-ink/10 hover:bg-ink/10"
       >
         {value}
         <Image aria-hidden src="/icons/chevron-down.svg" alt="" width={16} height={16} className="transition-transform duration-200 group-has-[:popover-open]:rotate-180 motion-reduce:transition-none" />
