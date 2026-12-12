@@ -23,7 +23,6 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "crowd": "node scripts/build-crowd.mjs",
     "thumbnails": "node scripts/build-thumbnails.mjs"
   },
   "dependencies": {
@@ -46,9 +45,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "sharp": "^0.35.5",
-    "svg-path-bbox": "^2.1.0",
-    "svgo": "^4.1.0",
-    "svgpath": "^2.6.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

@@ -25,15 +25,14 @@ export type MetricsFrame = {
 export type DynamicMetricsChartProps = {
   title?: string;
   frames?: MetricsFrame[];
-  timeframe?: string;
-  colors?: Partial<DynamicMetricsColors>;
-  formatSales?: (value: number) => string;
-  formatUnits?: (value: number) => string;
-  onTimeframeChange?: (label: string) => void;
+  color?: string;
   onRefresh?: () => void;
 };
 
-const COLORS: DynamicMetricsColors = { surface: "#ffffff", text: "#121212", bar: "#d2ebff" };
+const SURFACE = "#ffffff";
+const TEXT = "#121212";
+const formatSales = (v: number) => `$${v.toFixed(2)}`;
+const formatUnits = (v: number) => Math.round(v).toString();
 
 const MIX = (pct: number) => `color-mix(in srgb, var(--dmc-text) ${pct}%, var(--dmc-surface))`;
 const CARD_RADIUS = 48;
@@ -117,7 +116,7 @@ function Metric({ label, value, change, empty }: { label: string; value: ReactNo
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-base [color:var(--dmc-muted)]">{label}</p>
-      <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <p className="whitespace-nowrap text-2xl font-medium tabular-nums" style={{ color: empty ? "var(--dmc-muted)" : "var(--dmc-text)" }}>
           {empty ? "—" : value}
         </p>
@@ -127,21 +126,10 @@ function Metric({ label, value, change, empty }: { label: string; value: ReactNo
   );
 }
 
-export function DynamicMetricsChart({
-  title = "Overview",
-  frames: framesProp = DEMO_FRAMES,
-  timeframe,
-  colors,
-  formatSales = (v) => `$${v.toFixed(2)}`,
-  formatUnits = (v) => Math.round(v).toString(),
-  onTimeframeChange,
-  onRefresh,
-}: DynamicMetricsChartProps) {
-  const { surface, text, bar } = { ...COLORS, ...colors };
+export function DynamicMetricsChart({ title = "Overview", frames: framesProp = DEMO_FRAMES, color = "#d2ebff", onRefresh }: DynamicMetricsChartProps) {
   const frames = framesProp.length ? framesProp : DEMO_FRAMES;
   const reduce = useReducedMotion();
-  const [inner, setInner] = useState(frames[0].label);
-  const active = timeframe ?? inner;
+  const [active, setActive] = useState(frames[0].label);
   const frame = frames.find((f) => f.label === active) ?? frames[0];
 
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -173,20 +161,19 @@ export function DynamicMetricsChart({
 
   function select(label: string) {
     setHovered(null);
-    setInner(label);
-    onTimeframeChange?.(label);
+    setActive(label);
   }
 
   const vars = {
-    "--dmc-surface": surface,
-    "--dmc-text": text,
-    "--dmc-bar": bar,
+    "--dmc-surface": SURFACE,
+    "--dmc-text": TEXT,
+    "--dmc-bar": color,
     "--dmc-border": MIX(8),
     "--dmc-muted": MIX(60),
     "--dmc-pill": MIX(5),
     "--dmc-grid": MIX(8),
     "--dmc-empty": MIX(2),
-    "--dmc-refresh-bg": `color-mix(in srgb, ${bar} 50%, ${surface})`,
+    "--dmc-refresh-bg": `color-mix(in srgb, ${color} 50%, ${SURFACE})`,
   } as CSSProperties;
 
   return (

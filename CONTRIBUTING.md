@@ -19,7 +19,7 @@ Before opening a pull request, run `npm run typecheck`, `npm run lint` and `npm 
 - Export the prop types.
 - Keyboard accessible, visible focus ring, semantic HTML, and respect `prefers-reduced-motion`. Check text contrast against WCAG AA.
 - Dependencies stay at `motion`, `clsx`, `tailwind-merge` and `@squircle-js/react`. Open an issue before adding another.
-- Add a demo page at `app/preview/<kebab-name>/page.tsx` and an entry at the top of `ENTRIES` in `lib/registry.ts` (the site lists components in that order, newest first) with a short usage example and a one-line `propDocs` description for every prop. The build fails if `propDocs` names a prop that does not exist.
+- Add a demo at `components/demos/<kebab-name>.tsx`, register it in `components/demos/index.ts`, and add an entry at the top of `ENTRIES` in `lib/registry.ts` (the site lists components in that order, newest first) with a short usage example and a one-line `propDocs` description for every prop. The build fails if `propDocs` names a prop that does not exist.
 - Add a row to the component table in `README.md` and a line to `CHANGELOG.md`.
 - Artwork goes in `public/<kebab-name>/`. Only submit images you have the right to share under the MIT licence.
 
@@ -48,7 +48,6 @@ import { Squircle } from "@squircle-js/react";
 - Delete dead code and unused options in the same change that makes them unused.
 - Comment only what the code cannot say, such as a third-party quirk. Do not restate the code.
 - Card thumbnails are generated: run `npm run thumbnails -- http://localhost:3000` against a running site after adding or changing a demo page, and commit the new `public/thumbnails/<slug>.webp`. It needs Chrome or Edge (set `CHROME` to its path if it is not found).
-- The home page crowd is generated: change `scripts/build-crowd.mjs` and run `npm run crowd -- <Open Peeps Bust folder>`.
 
 ## Reporting bugs and requesting components
 

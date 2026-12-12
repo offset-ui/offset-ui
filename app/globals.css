@@ -4,16 +4,8 @@
   color-scheme: light;
   --background: #ffffff;
   --foreground: #17181a;
-  --brand: #ff0065;
-  --card: #f7f7f6;
   --stage: #f1f1f0;
   --hairline: color-mix(in srgb, var(--foreground) 5%, transparent);
-  --topbar-h: 3.5rem;
-  --strip-h: 2.25rem;
-  --display-tracking: -0.09em;
-  --display-tracking-italic: -0.075em;
-  --radius-badge: 4px;
-  --radius-card: 24px;
   --ink: #1d1d1d;
   --ink-muted: rgb(29 29 29 / 0.6);
   --wash: #f1f1f1;
@@ -22,88 +14,10 @@
   --edge: rgb(48 48 48 / 0.1);
 }
 
-@font-face {
-  font-family: "SF Compact Brand";
-  src: url("/fonts/SFCompactText-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SF Compact Brand";
-  src: url("/fonts/SFCompactText-HeavyItalic.woff2") format("woff2");
-  font-weight: 790;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Futura Brand";
-  src: url("/fonts/Futura-Bold-Italic.woff2") format("woff2");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-@keyframes light-sweep {
-  0%,
-  25% {
-    background-position: 108% 0, 108% 0, 0 0;
-  }
-  55%,
-  100% {
-    background-position: -8% 0, -8% 0, 0 0;
-  }
-}
-@supports (-webkit-background-clip: text) or (background-clip: text) {
-  .shine-text {
-    /* Italic letters overhang their box; the padding keeps the last letter inside the painted area. */
-    padding-inline: 0.1em;
-    margin-inline: -0.1em;
-    background-image:
-      linear-gradient(
-        110.1deg,
-        transparent calc(50% - 0.1355em),
-        rgb(255 255 255 / 0.92) calc(50% - 0.1355em) calc(50% - 0.0191em),
-        transparent calc(50% - 0.0191em) calc(50% + 0.0191em),
-        rgb(255 255 255 / 0.92) calc(50% + 0.0191em) calc(50% + 0.1355em),
-        transparent calc(50% + 0.1355em)
-      ),
-      linear-gradient(
-        110.1deg,
-        transparent calc(50% - 0.36em),
-        rgb(255 255 255 / 0.06) calc(50% - 0.3em),
-        rgb(255 255 255 / 0.2) calc(50% - 0.2em),
-        rgb(255 255 255 / 0.42) calc(50% - 0.1em),
-        rgb(255 255 255 / 0.55) 50%,
-        rgb(255 255 255 / 0.42) calc(50% + 0.1em),
-        rgb(255 255 255 / 0.2) calc(50% + 0.2em),
-        rgb(255 255 255 / 0.06) calc(50% + 0.3em),
-        transparent calc(50% + 0.36em)
-      ),
-      linear-gradient(var(--foreground), var(--foreground));
-    background-size: 200% 100%, 200% 100%, 100% 100%;
-    background-repeat: no-repeat;
-    background-position: 108% 0, 108% 0, 0 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: light-sweep 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .shine-text {
-      animation: none;
-    }
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand: var(--brand);
-  --color-card: var(--card);
   --color-stage: var(--stage);
-  --color-muted: color-mix(in srgb, var(--foreground) 60%, transparent);
   --color-hairline: var(--hairline);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
@@ -113,8 +27,7 @@
   --color-edge: var(--edge);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: "SF Compact Brand", system-ui, sans-serif;
-  --font-futura: "Futura Brand", sans-serif;
+  --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
 }
 
 @utility focus-ring {
@@ -125,15 +38,6 @@
   @apply focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
 }
 
-@utility soft-fill {
-  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
-  @media (hover: hover) {
-    &:hover {
-      background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
-    }
-  }
-}
-
 /* The squircle clip would also cut off the focus ring, so it is lifted during keyboard focus. */
 [data-squircle]:focus-visible {
   clip-path: none !important;
@@ -141,14 +45,6 @@
 
 @utility pill {
   @apply flex h-10 items-center gap-2 rounded-full bg-tint px-5 text-sm font-medium tracking-normal text-ink focus-ring;
-}
-
-@utility wordmark {
-  @apply text-lg font-[450] tracking-[-0.08em];
-}
-
-@utility eyebrow {
-  @apply font-mono text-xs uppercase tracking-[0.1em];
 }
 
 ::view-transition-group(component) {
@@ -238,6 +134,13 @@ body {
   }
 }
 
+@keyframes page-enter {
+  from {
+    opacity: 0.4;
+    translate: 0 10px;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -246,24 +149,6 @@ body {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes drawer-in {
-  from {
-    translate: 100% 0;
-  }
-}
-
-@keyframes drift {
-  to {
-    translate: 0 6%;
-  }
-}
-
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
   }
 }
 
@@ -287,17 +172,3 @@ body {
   }
 }
 
-.dot-field {
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--foreground) 16%, transparent) 1.2px, transparent 1.7px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 70% 80% at 50% 35%, #000 25%, transparent 75%);
-}
-
-.dot-field::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--brand) 70%, transparent) 1.5px, transparent 2px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(180px circle at var(--x, -999px) var(--y, -999px), #000, transparent);
-}

@@ -9,18 +9,11 @@ import { cn } from "@/lib/utils";
 
 export type ChecklistItem = { id: string; label: string; disabled?: boolean };
 
-export type ChecklistColors = {
-  surface: string;
-  accent: string;
-};
-
 export type ChecklistProps = {
   items?: ChecklistItem[];
   checked?: string[];
-  defaultChecked?: string[];
-  colors?: Partial<ChecklistColors>;
+  color?: string;
   particles?: number;
-  ariaLabel?: string;
   onCheckedChange?: (checked: string[]) => void;
 };
 
@@ -29,8 +22,6 @@ const ITEMS: ChecklistItem[] = [
   { id: "cat", label: "Feed My cat 🐈" },
   { id: "code", label: "VibeCode a component 💻" },
 ];
-
-const COLORS: ChecklistColors = { surface: "#dbe9ff", accent: "#008cff" };
 
 const ROW_HEIGHT = 36;
 const BOX = 20;
@@ -171,12 +162,11 @@ function Row({ item, checked, accent, tick, particleCount, reduce, onToggle }: R
   );
 }
 
-export function Checklist({ items = ITEMS, checked: controlled, defaultChecked = [], colors, particles = 100, ariaLabel = "Checklist", onCheckedChange }: ChecklistProps) {
-  const [inner, setInner] = useState(defaultChecked);
+export function Checklist({ items = ITEMS, checked: controlled, color = "#008cff", particles = 100, onCheckedChange }: ChecklistProps) {
+  const [inner, setInner] = useState<string[]>([]);
   const reduce = useReducedMotion() ?? false;
   const value = controlled ?? inner;
-  const { surface, accent } = { ...COLORS, ...colors };
-  const tick = readable(accent);
+  const tick = readable(color);
 
   function toggle(id: string) {
     const next = value.includes(id) ? value.filter((v) => v !== id) : [...value, id];
@@ -186,13 +176,13 @@ export function Checklist({ items = ITEMS, checked: controlled, defaultChecked =
 
   return (
     <Squircle asChild cornerRadius={CARD_RADIUS}>
-      <div role="group" aria-label={ariaLabel} className="inline-flex min-w-[240px] bg-white p-px">
+      <div role="group" aria-label="Checklist" className="inline-flex min-w-[240px] bg-white p-px">
         <Squircle asChild cornerRadius={CARD_RADIUS - 1}>
-          <div className="flex grow flex-col items-start gap-[5px] py-4 pl-6" style={{ background: surface }}>
+          <div className="flex grow flex-col items-start gap-[5px] py-4 pl-6" style={{ background: `color-mix(in srgb, ${color} 14%, white)` }}>
             {items.map((item, i) => (
               <Fragment key={item.id}>
-                {i > 0 && <div aria-hidden className="h-px w-full shrink-0 opacity-15" style={{ background: accent }} />}
-                <Row item={item} checked={value.includes(item.id)} accent={accent} tick={tick} particleCount={particles} reduce={reduce} onToggle={() => toggle(item.id)} />
+                {i > 0 && <div aria-hidden className="h-px w-full shrink-0 opacity-15" style={{ background: color }} />}
+                <Row item={item} checked={value.includes(item.id)} accent={color} tick={tick} particleCount={particles} reduce={reduce} onToggle={() => toggle(item.id)} />
               </Fragment>
             ))}
           </div>

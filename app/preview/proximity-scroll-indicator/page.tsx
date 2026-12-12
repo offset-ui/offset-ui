@@ -2,7 +2,7 @@
 
 import { Roboto } from "next/font/google";
 import { ProximityScrollIndicator, type ProximityScrollIndicatorProps } from "@/components/ui/proximity-scroll-indicator";
-import { useTuned } from "../tuned";
+import { useTuned } from "@/components/demos/tuned";
 
 const roboto = Roboto({ subsets: ["latin"], weight: ["400"] });
 

@@ -8,10 +8,10 @@ export function Hero({ lines, intro, className, children }: HeroProps) {
   return (
     <section className={cn("relative isolate flex min-h-[clamp(520px,75svh,800px)] flex-col items-center justify-center px-4 pb-[95px] pt-[46px] text-center", className)}>
       <HeroSilk />
-      <h1 className="font-[family-name:var(--font-jakarta)] text-[28px] font-semibold leading-9 tracking-[-0.0317em] text-ink sm:text-[52px] sm:leading-14">
+      <h1 className="text-balance font-[family-name:var(--font-jakarta)] text-[38px] font-semibold leading-[42px] tracking-[-0.0317em] text-ink sm:text-[52px] sm:leading-14">
         {lines.map((line) => (
-          <span key={line} className="block whitespace-nowrap">
-            {line}
+          <span key={line} className="sm:block sm:whitespace-nowrap">
+            {line}{" "}
           </span>
         ))}
       </h1>

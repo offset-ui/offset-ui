@@ -9,19 +9,20 @@ import { cn } from "@/lib/utils";
 
 export type ProximitySection = { id: string; label: string };
 
-export type ProximityScrollIndicatorColors = {
-  surface: string;
-  progress: string;
-};
-
 export type ProximityScrollIndicatorProps = {
   sections?: ProximitySection[];
-  colors?: Partial<ProximityScrollIndicatorColors>;
-  position?: "top" | "bottom";
+  position?: "top" | "bottom" | "left" | "right";
+  color?: string;
   className?: string;
 };
 
-const COLORS: ProximityScrollIndicatorColors = { surface: "#fafafa", progress: "#0047f9" };
+const SURFACE = "#fafafa";
+const PLACEMENTS = {
+  top: { wrapper: "left-1/2 top-6 -translate-x-1/2 flex-col items-start", from: { x: 0, y: -6 }, origin: "top center" },
+  bottom: { wrapper: "bottom-6 left-1/2 -translate-x-1/2 flex-col-reverse items-start", from: { x: 0, y: 6 }, origin: "bottom center" },
+  left: { wrapper: "left-6 top-1/2 -translate-y-1/2 flex-row items-center", from: { x: -6, y: 0 }, origin: "center left" },
+  right: { wrapper: "right-6 top-1/2 -translate-y-1/2 flex-row-reverse items-center", from: { x: 6, y: 0 }, origin: "center right" },
+};
 
 const CARD = 44;
 const RADIUS = 30;
@@ -175,11 +176,11 @@ function HeadingRow({ section, isActive, isCurrentSection, pointerY, reduce, ink
   );
 }
 
-export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, position = "top", className }: ProximityScrollIndicatorProps) {
+export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, position = "top", color = "#0047f9", className }: ProximityScrollIndicatorProps) {
   const reduce = useReducedMotion();
-  const { surface, progress } = { ...COLORS, ...colors };
-  const ink = readable(surface);
-  const top = position === "top";
+  const ink = readable(SURFACE);
+  const { wrapper, from, origin } = PLACEMENTS[position];
+  const sideways = position === "left" || position === "right";
 
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
@@ -235,11 +236,7 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-  const card: CSSProperties = {
-    "--psi-progress": progress,
-    background: surface,
-  } as CSSProperties;
-  const shift = top ? -6 : 6;
+  const card = { "--psi-progress": color, background: SURFACE } as CSSProperties;
 
   return (
     <div
@@ -249,11 +246,11 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) closeSoon();
       }}
-      className={cn("fixed left-1/2 z-50 flex -translate-x-1/2 items-start", top ? "top-6 flex-col" : "bottom-6 flex-col-reverse", className)}
-      style={{ gap: STACK_GAP, width: CARD }}
+      className={cn("fixed z-50 flex", wrapper, className)}
+      style={{ gap: STACK_GAP, ...(sideways ? { height: CARD } : { width: CARD }) }}
     >
       <div tabIndex={0} role="button" aria-expanded={open} aria-label="Section navigation" className="rounded-full" style={{ ...card, width: CARD, height: CARD, flexShrink: 0 }}>
-        <ProgressRing progressColor={progress} trackColor={`color-mix(in srgb, ${ink} 10%, ${surface})`} reduce={reduce} />
+        <ProgressRing progressColor={color} trackColor={`color-mix(in srgb, ${ink} 10%, ${SURFACE})`} reduce={reduce} />
       </div>
 
       <AnimatePresence>
@@ -261,12 +258,12 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
           <motion.nav
             key="panel"
             aria-label="Section navigation"
-            initial={reduce ? false : { opacity: 0, scale: 0.92, y: shift }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: shift * 0.67 }}
+            initial={reduce ? false : { opacity: 0, scale: 0.92, ...from }}
+            animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, ...from }}
             transition={reduce ? { duration: 0.1 } : PANEL_SPRING}
             onAnimationComplete={() => setMeasureTick((t) => t + 1)}
-            style={{ transformOrigin: top ? "top center" : "bottom center" }}
+            style={{ transformOrigin: origin }}
           >
             <Squircle asChild cornerRadius={RADIUS}>
               <div style={{ ...card, padding: PADDING }}>
@@ -284,7 +281,7 @@ export function ProximityScrollIndicator({ sections = DEFAULT_SECTIONS, colors, 
                       pointerY={pointerY}
                       reduce={reduce}
                       ink={ink}
-                      accent={progress}
+                      accent={color}
                       index={i}
                       measureTick={measureTick}
                       onActivate={() => document.getElementById(sec.id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })}

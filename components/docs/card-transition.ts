@@ -1,36 +1,26 @@
-"use client";
-
-import type { MouseEvent } from "react";
-import { useRouter } from "next/navigation";
-
 export const MORPH = "[view-transition-name:component]";
 
 let source: { card: HTMLElement; href: string } | undefined;
-let arrive: (() => void) | undefined;
 
-export const arrived = () => arrive?.();
+export const remember = (card: HTMLElement, href: string) => {
+  source = { card, href };
+};
 
-export function useExpand(href: string) {
-  const router = useRouter();
-  return (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || !document.startViewTransition) return;
-    event.preventDefault();
-    const link = event.currentTarget;
-    const card = link.parentElement!;
-    source = { card, href };
-    link.style.visibility = "hidden";
-    card.style.viewTransitionName = "component";
-    document.startViewTransition(
-      () =>
-        new Promise<void>((resolve) => {
-          arrive = () => {
-            card.style.viewTransitionName = link.style.visibility = "";
-            resolve();
-          };
-          router.push(href, { scroll: false });
-        }),
-    );
-  };
+const cardFor = (href: string) => (source?.href === href && source.card.isConnected ? source.card : undefined);
+
+function mark(card: HTMLElement, leaving: boolean) {
+  card.style.viewTransitionName = leaving ? "component" : "";
+  card.querySelector<HTMLElement>("[data-card-chrome]")!.style.visibility = leaving ? "hidden" : "";
+}
+
+export function expand(href: string, show: () => void) {
+  const card = cardFor(href);
+  if (!card || !document.startViewTransition) return show();
+  mark(card, true);
+  document.startViewTransition(() => {
+    mark(card, false);
+    show();
+  });
 }
 
 export function collapse(href: string, hide: () => void, done: () => void) {
@@ -38,7 +28,7 @@ export function collapse(href: string, hide: () => void, done: () => void) {
     hide();
     return done();
   }
-  const card = source?.href === href && source.card.isConnected ? source.card : undefined;
+  const card = cardFor(href);
   const root = document.documentElement;
   root.dataset.collapsing = "";
   document

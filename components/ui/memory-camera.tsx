@@ -8,19 +8,13 @@ import { cn } from "@/lib/utils";
 
 export type MemoryCameraProps = {
   images?: string[];
-  scale?: number;
-  stampMask?: boolean;
-  paper?: string;
   scatter?: "tidy" | "loose";
   tilt?: boolean;
   replay?: boolean;
-  counterLabel?: (collected: number, total: number) => string;
-  onCapture?: (index: number) => void;
-  onComplete?: () => void;
-  onReset?: () => void;
 };
 
 const ASSETS = "/memory-camera";
+const DISPLAY_SCALE = 0.7;
 const MAX_IMAGES = 5;
 const PRINT = { type: "spring", stiffness: 120, damping: 20, mass: 1 } as const;
 const SETTLE = { type: "spring", stiffness: 90, damping: 14, mass: 1 } as const;
@@ -86,16 +80,14 @@ type StampProps = {
   y: number;
   rotate: number;
   centreX: number;
-  paper: string;
-  stampMask: boolean;
   reduce: boolean;
 };
 
-function Stamp({ src, index, x, y, rotate, centreX, paper, stampMask, reduce }: StampProps) {
+function Stamp({ src, index, x, y, rotate, centreX, reduce }: StampProps) {
   return (
     <motion.div
       className="pointer-events-auto absolute left-0 top-0"
-      style={{ width: STAMP.w, height: STAMP.h, background: paper, zIndex: index + 1, filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.12))" }}
+      style={{ width: STAMP.w, height: STAMP.h, background: "#ffffff", zIndex: index + 1, filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.12))" }}
       initial={{ x: centreX - STAMP.w / 2, y: SLIDE_END - STAMP.h - 8, rotate: 0, opacity: 1 }}
       animate={{ x, y, rotate }}
       whileHover={reduce ? undefined : { scale: 1.05, y: y - 10, zIndex: 20 }}
@@ -111,7 +103,7 @@ function Stamp({ src, index, x, y, rotate, centreX, paper, stampMask, reduce }: 
             }
       }
     >
-      <div className="absolute" style={{ left: STAMP.img.x, top: STAMP.img.y, width: STAMP.img.w, height: STAMP.img.h, ...(stampMask ? MASK_STYLE : {}) }}>
+      <div className="absolute" style={{ left: STAMP.img.x, top: STAMP.img.y, width: STAMP.img.w, height: STAMP.img.h, ...MASK_STYLE }}>
         <img src={src} alt={`Memory ${index + 1}`} draggable={false} className="size-full object-cover" />
       </div>
       <span aria-hidden className="absolute -translate-y-1/2 whitespace-nowrap text-xs" style={{ left: 255, top: 281.5, color: "#737373", lineHeight: "normal" }}>
@@ -121,19 +113,7 @@ function Stamp({ src, index, x, y, rotate, centreX, paper, stampMask, reduce }: 
   );
 }
 
-export function MemoryCamera({
-  images,
-  scale: scaleProp = 0.7,
-  stampMask = true,
-  paper = "#ffffff",
-  scatter = "loose",
-  tilt = true,
-  replay = true,
-  counterLabel = (n, total) => `${n}/${total} memories collected`,
-  onCapture,
-  onComplete,
-  onReset,
-}: MemoryCameraProps) {
+export function MemoryCamera({ images, scatter = "loose", tilt = true, replay = true }: MemoryCameraProps) {
   const reduce = useReducedMotion() ?? false;
   const memories = useMemo(() => (images?.length ? images : PLACEHOLDERS).slice(0, MAX_IMAGES), [images]);
   const total = memories.length;
@@ -155,7 +135,6 @@ export function MemoryCamera({
   const done = total > 0 && count >= total;
   const previewCount = count + (flashed ? 1 : 0);
   const viewfinderSrc = memories[Math.min(previewCount, total - 1)];
-  const flashMask = stampMask ? STAMP_MASK : `url("${viewfinderSrc}")`;
   const width = Math.max(FRAME_W, STAMP.w + STAMP.pitch * (total - 1) + 80);
   const height = SCRAPBOOK_TOP + 40 + STAMP.h;
   const cameraLeft = (width - FRAME_W) / 2;
@@ -224,12 +203,9 @@ export function MemoryCamera({
     peakTimer.current = setTimeout(() => setFlashed(true), reduce ? 0 : FLASH * 0.18 * 1000);
     timer.current = setTimeout(
       () => {
-        const next = count + 1;
-        setCount(next);
+        setCount(count + 1);
         setFlashed(false);
         busy.current = false;
-        onCapture?.(next - 1);
-        if (next === total) onComplete?.();
       },
       reduce ? 0 : PRINT_DELAY * 1000,
     );
@@ -241,26 +217,25 @@ export function MemoryCamera({
     busy.current = false;
     setCount(0);
     setFlashed(false);
-    onReset?.();
   }
 
   const { rotate, y } = SCATTER[scatter];
 
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <div ref={frame} className="relative min-h-0 max-w-full" style={{ width: width * scaleProp, aspectRatio: `${width} / ${height}` }}>
+      <div ref={frame} className="relative min-h-0 max-w-full" style={{ width: width * DISPLAY_SCALE, aspectRatio: `${width} / ${height}` }}>
         <div className="absolute left-0 top-0 origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
           <div ref={camera} className="absolute top-0" style={{ left: cameraLeft, width: FRAME_W, height: FRAME_H }}>
             <motion.div className="absolute inset-0" style={tiltStyle(cameraLeft, 0)}>
               <Layer src={`${ASSETS}/housing.svg`} className="left-0 top-0" />
-              <div aria-hidden className="pointer-events-none absolute" style={{ left: VIEWFINDER.x, top: VIEWFINDER.y, width: VIEWFINDER.w, height: VIEWFINDER.h, ...(stampMask ? MASK_STYLE : {}) }}>
+              <div aria-hidden className="pointer-events-none absolute" style={{ left: VIEWFINDER.x, top: VIEWFINDER.y, width: VIEWFINDER.w, height: VIEWFINDER.h, ...MASK_STYLE }}>
                 <img src={viewfinderSrc} alt="" draggable={false} className="absolute inset-0 size-full max-w-none select-none object-cover" />
               </div>
               <div
                 ref={flash}
                 aria-hidden
                 className="pointer-events-none absolute bg-white opacity-0"
-                style={{ left: VIEWFINDER.x, top: VIEWFINDER.y, width: VIEWFINDER.w, height: VIEWFINDER.h, WebkitMaskImage: flashMask, maskImage: flashMask, maskSize: "100% 100%" }}
+                style={{ left: VIEWFINDER.x, top: VIEWFINDER.y, width: VIEWFINDER.w, height: VIEWFINDER.h, ...MASK_STYLE }}
               />
               <Layer src={`${ASSETS}/rails.svg`} className="left-0 top-0" style={{ clipPath: SHUTTER_HOLE }} />
               <Layer
@@ -285,8 +260,6 @@ export function MemoryCamera({
                   y={SCRAPBOOK_TOP + y[i % y.length]}
                   rotate={rotate[i % rotate.length]}
                   centreX={width / 2}
-                  paper={paper}
-                  stampMask={stampMask}
                   reduce={reduce}
                 />
               ))}
@@ -309,7 +282,9 @@ export function MemoryCamera({
       </div>
 
       <div className="flex items-center gap-3 text-xs text-[#737373]">
-        <p aria-live="polite">{counterLabel(count, total)}</p>
+        <p aria-live="polite">
+          {count}/{total} memories collected
+        </p>
         {replay && done && (
           <button type="button" onClick={reset} className="cursor-pointer rounded-full px-3 py-1 outline-none transition-colors hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#008cff]">
             Replay

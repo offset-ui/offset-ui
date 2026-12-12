@@ -9,7 +9,8 @@ const MIST = 0.75;
 const DRIFT = 1;
 const RADIUS = 130;
 const SEED = 7;
-const REVEAL_MS = 3400;
+const FOG_MS = 200;
+const IDLE_MS = 100;
 
 const BAYER = [
   0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21,
@@ -62,8 +63,6 @@ const smooth = (from: number, to: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-
 const ridgeline = (cols: number, rows: number, layer: number, margin: number) => {
   const k = layer / (LAYERS - 1);
   const out = new Float32Array(cols + margin * 2);
@@ -114,9 +113,9 @@ export function RidgeDither({ className }: { className?: string }) {
     let fadeTo = 1;
 
     let frame = 0;
-    let visible = true;
-    let revealedAt: number | null = null;
+    let visible = false;
     let lastDraw = 0;
+    let fogAt = 0;
     let lastTick = performance.now();
     let tx = 0;
     let ty = 0;
@@ -156,22 +155,12 @@ export function RidgeDither({ className }: { className?: string }) {
       fogW = (cols >> 1) + 2;
       fogH = (rows >> 1) + 2;
       fog = new Float32Array(fogW * fogH);
+      fogAt = 0;
+      lastDraw = 0;
     };
 
-    const draw = (now: number) => {
-      const dt = Math.min(64, now - lastTick);
-      lastTick = now;
-      const age = revealedAt === null ? -1 : now - revealedAt;
-      const follow = 1 - Math.pow(0.82, dt / 16.7);
-      const settle = 1 - Math.pow(0.93, dt / 16.7);
-      ex += (tx - ex) * follow;
-      ey += (ty - ey) * follow;
-      clear += ((inside ? 1 : 0) - clear) * settle;
-      target += ((still ? 0 : parallax) - target) * settle;
-      windSpeed *= Math.pow(0.965, dt / 16.7);
-      windOffset += (windSpeed * dt) / 1000;
+    const drift = (now: number) => {
       const fogTime = (still ? 0 : (now / 1000) * 0.045 * DRIFT) + windOffset;
-
       const sx = 9 / cols;
       const sy = 4.4 / rows;
       for (let gy = 0; gy < fogH; gy++) {
@@ -182,27 +171,38 @@ export function RidgeDither({ className }: { className?: string }) {
           fog[gy * fogW + gx] = smooth(0.3, 0.74, fbm(nx + warp, ny + warp * 0.4, 31, 3));
         }
       }
+      fogAt = now;
+    };
 
-      const reveal = new Float32Array(LAYERS);
+    const draw = (now: number) => {
+      const dt = Math.min(64, now - lastTick);
+      lastTick = now;
+      const follow = 1 - Math.pow(0.82, dt / 16.7);
+      const settle = 1 - Math.pow(0.93, dt / 16.7);
+      ex += (tx - ex) * follow;
+      ey += (ty - ey) * follow;
+      clear += ((inside ? 1 : 0) - clear) * settle;
+      target += ((still ? 0 : parallax) - target) * settle;
+      windSpeed *= Math.pow(0.965, dt / 16.7);
+      windOffset += (windSpeed * dt) / 1000;
+      if (now - fogAt > FOG_MS || Math.abs(windSpeed) > 0.002) drift(now);
+
       const depthK = new Float32Array(LAYERS);
       const toneBase = new Float32Array(LAYERS);
       for (let i = 0; i < LAYERS; i++) {
         const k = i / (LAYERS - 1);
         depthK[i] = k;
-        reveal[i] = age < 0 ? 0 : ease((age - 380 - i * 170) / 1300);
         toneBase[i] = 0.16 + 0.76 * Math.pow(k, 1.6);
-        const rise = (1 - reveal[i]) * rows * 0.09;
         const shift = Math.round(target * (0.25 + k) * 0.75 * (margin - 3));
         const crest = tops[i];
         const fogDepth = rows * (0.08 + 0.42 * k);
         for (let x = 0; x < cols; x++) {
           const at = x + margin + shift;
-          colTop[i * cols + x] = crest[at] + rise;
+          colTop[i * cols + x] = crest[at];
           colSlope[i * cols + x] = crest[Math.min(crest.length - 1, at + 2)] - crest[Math.max(0, at - 2)];
           colPool[i * cols + x] = fogDepth * pools[i][at];
         }
       }
-      const lift = age < 0 ? 1 : 1 - ease((age - 900) / 1800);
       const radius = RADIUS / PIXEL;
 
       for (let y = 0; y < rows; y++) {
@@ -228,7 +228,6 @@ export function RidgeDither({ className }: { className?: string }) {
             tone = toneBase[layer] * (1 - smooth(0, depth, d) * (0.88 - 0.45 * k));
             tone += Math.max(-0.2, Math.min(0.2, colSlope[layer * cols + x] * 0.06)) * (1 - smooth(0, depth * 0.5, d));
             tone += (hash(x + Math.round(top * 7), d | 0, layer) - 0.5) * 0.07 * k;
-            tone *= reveal[layer];
             mistWeight = 0.95 - 0.5 * k;
           }
 
@@ -239,30 +238,29 @@ export function RidgeDither({ className }: { className?: string }) {
             if (q < 4) {
               const c = clear * Math.exp(-q);
               mist *= 1 - c * 0.92;
-              if (layer >= 0) tone += c * 0.16 * reveal[layer];
+              if (layer >= 0) tone += c * 0.16;
             }
           }
-          mist = Math.min(1, mist + lift * 0.55);
-          tone = (Math.min(0.93, tone) * (1 - mist) + 0.09 * mist * (1 - lift)) * fade;
+          tone = (Math.min(0.93, tone) * (1 - mist) + 0.09 * mist) * fade;
           pixels[y * cols + x] = palette[dither(tone, palette.length, BAYER[bayerRow + (x & 7)])];
         }
       }
       ctx.putImageData(image, 0, 0);
     };
 
-    const busy = (now: number) => (revealedAt !== null && now - revealedAt < REVEAL_MS) || inside || Math.abs(windSpeed) > 0.002 || Math.abs(parallax - target) > 0.001;
+    const busy = () => inside || Math.abs(windSpeed) > 0.002 || Math.abs(parallax - target) > 0.001;
 
     const loop = (now: number) => {
       frame = 0;
       if (!visible) return;
-      if (busy(now) || now - lastDraw > 32) {
+      if (busy() || now - lastDraw > IDLE_MS) {
         draw(now);
         lastDraw = now;
       }
-      if (!still || busy(now)) frame = requestAnimationFrame(loop);
+      if (!still || busy()) frame = requestAnimationFrame(loop);
     };
     const wake = () => {
-      if (!frame && visible && revealedAt !== null) frame = requestAnimationFrame(loop);
+      if (!frame && visible) frame = requestAnimationFrame(loop);
     };
 
     const move = (event: PointerEvent) => {
@@ -286,23 +284,19 @@ export function RidgeDither({ className }: { className?: string }) {
       wake();
     };
 
-    layout();
-    draw(performance.now());
     const size = new ResizeObserver(() => {
       layout();
-      draw(performance.now());
       wake();
     });
     const view = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && revealedAt === null) revealedAt = still ? -Infinity : performance.now();
         if (visible) {
           lastTick = performance.now();
           wake();
         }
       },
-      { threshold: 0.2 },
+      { rootMargin: "200px 0px" },
     );
     size.observe(scene);
     view.observe(scene);

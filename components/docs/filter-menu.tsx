@@ -7,7 +7,7 @@ import { Squircle } from "@squircle-js/react";
 type FilterMenuProps = { label: string; value: string; options: string[]; onChange: (value: string) => void };
 
 const POPOVER =
-  "inset-auto m-0 mt-2 min-w-44 origin-top-left -translate-y-1 scale-95 overflow-visible border-0 bg-transparent p-0 text-ink opacity-0 drop-shadow-[0_8px_20px_rgb(0_0_0/0.1)] transition-[opacity,translate,scale,display,overlay] transition-discrete duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [position-area:bottom_span-right] [position-try-fallbacks:flip-inline] open:translate-y-0 open:scale-100 open:opacity-100 starting:open:-translate-y-1 starting:open:scale-95 starting:open:opacity-0 motion-reduce:transition-none";
+  "inset-auto m-0 mt-2 min-w-44 origin-top-left -translate-y-1 scale-95 overflow-visible border-0 bg-transparent p-0 text-ink opacity-0 drop-shadow-[0_8px_20px_rgb(0_0_0/0.1)] transition-[opacity,translate,scale,display,overlay] transition-discrete duration-300 ease-spring [position-area:bottom_span-right] [position-try-fallbacks:flip-inline] open:translate-y-0 open:scale-100 open:opacity-100 starting:open:-translate-y-1 starting:open:scale-95 starting:open:opacity-0 motion-reduce:transition-none";
 
 export function FilterMenu({ label, value, options, onChange }: FilterMenuProps) {
   const id = useId();

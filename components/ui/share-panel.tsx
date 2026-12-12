@@ -9,27 +9,20 @@ import { cn } from "@/lib/utils";
 
 export type ShareRecipient = { id: string; name: string; email: string; avatarUrl?: string };
 
-export type SharePanelColors = {
-  background: string;
-  text: string;
-  accent: string;
-};
-
 export type SharePanelProps = {
   title?: string;
   link?: string;
-  maxRecipients?: number;
-  allowAnyone?: boolean;
+  error?: string;
   recipients?: ShareRecipient[];
-  colors?: Partial<SharePanelColors>;
   onAllowAnyoneChange?: (allow: boolean) => void;
-  onRecipientsChange?: (recipients: ShareRecipient[]) => void;
-  onCopyLink?: (link: string) => void;
   onInvite?: (recipient: ShareRecipient) => void | Promise<void>;
   onRemove?: (id: string) => void;
 };
 
-const COLORS: SharePanelColors = { background: "#FFFFFF", text: "#121212", accent: "#121212" };
+const BACKGROUND = "#FFFFFF";
+const TEXT = "#121212";
+const ACCENT = "#121212";
+const MAX_RECIPIENTS = 5;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CHIP_SPRING = { type: "spring", stiffness: 500, damping: 20, mass: 0.6 } as const;
@@ -45,17 +38,6 @@ const MESSAGES = {
 };
 
 const springOr = (reduce: boolean | null, spring: object) => (reduce ? { duration: 0 } : spring);
-
-function useControllableState<T>(controlled: T | undefined, initial: T, onChange?: (value: T) => void) {
-  const [inner, setInner] = useState(initial);
-  const value = controlled !== undefined ? controlled : inner;
-  function setValue(next: T | ((prev: T) => T)) {
-    const resolved = typeof next === "function" ? (next as (prev: T) => T)(value) : next;
-    if (controlled === undefined) setInner(resolved);
-    onChange?.(resolved);
-  }
-  return [value, setValue] as const;
-}
 
 const nameFromEmail = (email: string) =>
   (email.split("@")[0] ?? email).replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -164,23 +146,12 @@ function RecipientChip({ recipient, onRemove }: { recipient: ShareRecipient; onR
   );
 }
 
-export function SharePanel({
-  title = "Share",
-  link = "xyz.com/previewlink/note/453",
-  maxRecipients = 5,
-  allowAnyone: allowAnyoneProp,
-  recipients: recipientsProp,
-  colors,
-  onAllowAnyoneChange,
-  onRecipientsChange,
-  onCopyLink,
-  onInvite,
-  onRemove,
-}: SharePanelProps) {
-  const [allowAnyone, setAllowAnyone] = useControllableState(allowAnyoneProp, true, onAllowAnyoneChange);
-  const [recipients, setRecipients] = useControllableState<ShareRecipient[]>(recipientsProp, [], onRecipientsChange);
+export function SharePanel({ title = "Share", link = "xyz.com/previewlink/note/453", error, recipients: controlled, onAllowAnyoneChange, onInvite, onRemove }: SharePanelProps) {
+  const [allowAnyone, setAllowAnyone] = useState(true);
+  const [added, setAdded] = useState<ShareRecipient[]>([]);
+  const recipients = controlled ?? added;
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState<"invalid" | "limit" | "duplicate" | "server" | null>(null);
+  const [problem, setProblem] = useState<"invalid" | "limit" | "duplicate" | "server" | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const errorId = useId();
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
@@ -189,7 +160,9 @@ export function SharePanel({
   const inputRef = useRef<HTMLInputElement>(null);
   const shake = useRef<ReturnType<typeof animate> | null>(null);
   const reduce = useReducedMotion();
-  const { background, text, accent } = { ...COLORS, ...colors };
+  const inviteOpen = !allowAnyone || !!error;
+  const message = error || (problem === "limit" ? `You can add up to ${MAX_RECIPIENTS} email invites at once.` : problem && MESSAGES[problem]);
+  const invalid = problem === "invalid" || !!error;
 
   useEffect(
     () => () => {
@@ -200,7 +173,7 @@ export function SharePanel({
   );
 
   function reject(kind: "invalid" | "duplicate") {
-    setError(kind);
+    setProblem(kind);
     if (reduce) return;
     shake.current?.stop();
     shake.current = animate(formRef.current!, SHAKE, { duration: 0.4, ease: "easeInOut" });
@@ -208,7 +181,7 @@ export function SharePanel({
 
   async function invite(e: FormEvent) {
     e.preventDefault();
-    if (recipients.length >= maxRecipients) return setError("limit");
+    if (recipients.length >= MAX_RECIPIENTS) return setProblem("limit");
     const email = draft.trim();
     if (!EMAIL_RE.test(email)) return reject("invalid");
     if (recipients.some((r) => r.email.toLowerCase() === email.toLowerCase())) return reject("duplicate");
@@ -216,25 +189,24 @@ export function SharePanel({
     setSubmitting(true);
     try {
       await onInvite?.(recipient);
-      setRecipients((list) => [...list, recipient]);
+      setAdded((list) => [...list, recipient]);
       setDraft("");
-      setError(null);
+      setProblem(null);
     } catch {
-      setError("server");
+      setProblem("server");
     } finally {
       setSubmitting(false);
     }
   }
 
   function remove(id: string) {
-    setRecipients((list) => list.filter((r) => r.id !== id));
+    setAdded((list) => list.filter((r) => r.id !== id));
     onRemove?.(id);
   }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
-      onCopyLink?.(link);
       setCopyState("copied");
     } catch {
       setCopyState("error");
@@ -244,9 +216,9 @@ export function SharePanel({
   }
 
   const vars = {
-    "--sp-bg": background,
-    "--sp-text": text,
-    "--sp-accent": accent,
+    "--sp-bg": BACKGROUND,
+    "--sp-text": TEXT,
+    "--sp-accent": ACCENT,
     "--sp-border": MIX(8),
     "--sp-muted": MIX(70),
     "--sp-setting-bg": MIX(5),
@@ -277,7 +249,13 @@ export function SharePanel({
                     <p className={HEADING}>Anyone</p>
                     <p className={cn(BODY, "[color:var(--sp-muted)]")}>Everyone with the link can access</p>
                   </div>
-                  <AccessSwitch checked={allowAnyone} onChange={setAllowAnyone} />
+                  <AccessSwitch
+                    checked={allowAnyone}
+                    onChange={(next) => {
+                      setAllowAnyone(next);
+                      onAllowAnyoneChange?.(next);
+                    }}
+                  />
                 </div>
               </Squircle>
 
@@ -304,9 +282,9 @@ export function SharePanel({
 
             <div
               className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
-              style={{ gridTemplateRows: allowAnyone ? "0fr" : "1fr" }}
+              style={{ gridTemplateRows: inviteOpen ? "1fr" : "0fr" }}
             >
-              <div inert={allowAnyone} className="-mx-1 -my-1 overflow-hidden px-1 py-1">
+              <div inert={!inviteOpen} className="-mx-1 -my-1 overflow-hidden px-1 py-1">
                 <div className="flex flex-col gap-4 pt-6">
                   <p className="text-base [color:var(--sp-muted)]">Invite</p>
 
@@ -317,11 +295,11 @@ export function SharePanel({
                         onSubmit={invite}
                         noValidate
                         className="bg-(--ring) p-px transition-colors duration-150 [--ring:var(--sp-border)] focus-within:[--ring:var(--sp-accent)] [&:hover:not(:focus-within)]:[--ring:var(--sp-input-border-hover)] motion-reduce:transition-none"
-                        style={error === "invalid" ? ({ "--ring": "var(--sp-danger)" } as CSSProperties) : undefined}
+                        style={invalid ? ({ "--ring": "var(--sp-danger)" } as CSSProperties) : undefined}
                       >
                         <Squircle asChild cornerRadius={9}>
                           <div className="flex items-center justify-between gap-2 bg-[color:var(--sp-bg)] py-1.5 pl-2.5 pr-1.5">
-                            <div className="relative flex flex-1 flex-wrap items-center gap-1.5 pl-[22px]" onClick={() => inputRef.current?.focus()}>
+                            <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1.5 pl-[22px]" onClick={() => inputRef.current?.focus()}>
                               <Asset name="add-recipient" className="-ml-[22px] size-4 shrink-0" />
                               <AnimatePresence initial={false}>
                                 {recipients.map((r) => (
@@ -333,7 +311,7 @@ export function SharePanel({
                                 value={draft}
                                 onChange={(e) => {
                                   setDraft(e.target.value);
-                                  setError(null);
+                                  setProblem(null);
                                 }}
                                 onKeyDown={(e) => {
                                   if (e.key === "Backspace" && draft === "" && recipients.length > 0) {
@@ -343,12 +321,12 @@ export function SharePanel({
                                 }}
                                 placeholder={recipients.length === 0 ? "Enter email address" : undefined}
                                 aria-label="Recipient email"
-                                aria-invalid={error === "invalid"}
-                                aria-describedby={error ? errorId : undefined}
+                                aria-invalid={invalid}
+                                aria-describedby={message ? errorId : undefined}
                                 type="email"
                                 autoComplete="off"
                                 name="share-panel-invite-email"
-                                className={cn(BODY, "h-4 min-w-[120px] flex-1 bg-transparent leading-4 text-[color:var(--sp-muted)] outline-none placeholder:[color:var(--sp-muted)]")}
+                                className={cn(BODY, "h-4 w-0 min-w-[80px] flex-1 bg-transparent leading-4 text-[color:var(--sp-muted)] outline-none placeholder:[color:var(--sp-muted)]")}
                               />
                             </div>
                             <button
@@ -364,7 +342,7 @@ export function SharePanel({
                       </form>
                     </Squircle>
                     <AnimatePresence>
-                      {error && (
+                      {message && (
                         <motion.p
                           id={errorId}
                           role="alert"
@@ -372,10 +350,10 @@ export function SharePanel({
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
                           transition={springOr(reduce, { duration: 0.15 })}
-                          className={cn("flex items-center gap-0.5 text-[10px]", error === "limit" ? "[color:var(--sp-muted)]" : "[color:var(--sp-danger)]")}
+                          className={cn("flex items-center gap-0.5 text-[10px]", problem === "limit" && !error ? "[color:var(--sp-muted)]" : "[color:var(--sp-danger)]")}
                         >
                           <CautionIcon className="size-4 shrink-0" />
-                          {error === "limit" ? `You can add up to ${maxRecipients} email invites at once.` : MESSAGES[error]}
+                          {message}
                         </motion.p>
                       )}
                     </AnimatePresence>

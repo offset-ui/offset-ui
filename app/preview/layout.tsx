@@ -1,21 +1,16 @@
 "use client";
 
-import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { Tuned } from "./tuned";
+import { useEffect, useState, type ReactNode } from "react";
+import { Tuned } from "@/components/demos/tuned";
 
 export default function PreviewLayout({ children }: { children: ReactNode }) {
-  const [{ props, round }, setTune] = useState({ props: {}, round: 0 });
+  const [props, setProps] = useState({});
 
   useEffect(() => {
-    const apply = (event: Event) => setTune((event as CustomEvent).detail);
+    const apply = (event: Event) => setProps((event as CustomEvent).detail);
     addEventListener("tune", apply);
-    document.documentElement.dataset.ready = "";
     return () => removeEventListener("tune", apply);
   }, []);
 
-  return (
-    <Tuned value={props}>
-      <Fragment key={round}>{children}</Fragment>
-    </Tuned>
-  );
+  return <Tuned value={props}>{children}</Tuned>;
 }

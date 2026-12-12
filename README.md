@@ -63,17 +63,16 @@ Open <http://localhost:3000>. Other scripts: `npm run lint`, `npm run typecheck`
 ## Project structure
 
 ```
-app/                  docs site (home, /components/[slug]) and /preview/[slug] demo pages
+app/                  docs site (home, /components/[slug]) and /preview/[slug] full-screen demos
 components/ui/        the components (one file each)
-components/docs/      docs site UI (header, footer, component wall, code block, preview frame)
+components/docs/      docs site UI (header, footer, component wall, code block, demo stage)
 lib/registry.ts       list of components shown on the docs site, with their prop descriptions
 lib/site.ts           name, tagline and links
-scripts/              build-crowd.mjs regenerates the home page illustration (npm run crowd -- <Open Peeps Bust folder>)
-                      build-thumbnails.mjs regenerates the card thumbnails (npm run thumbnails)
+scripts/              build-thumbnails.mjs regenerates the card images (npm run thumbnails -- <url>)
 public/               artwork used by some components
 ```
 
-To add a component, put the file in `components/ui`, add a demo page in `app/preview/<slug>/page.tsx`, and add an entry to `lib/registry.ts` (the file path and artwork folder are derived from the slug). See [CONTRIBUTING.md](CONTRIBUTING.md).
+To add a component, put the file in `components/ui`, add a demo in `components/demos/<slug>.tsx` (and register it in `components/demos/index.ts`), and add an entry to `lib/registry.ts` (the file path and artwork folder are derived from the slug). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Bonus: a code-audit skill
 
@@ -91,8 +90,6 @@ Not covered by the MIT licence: the Offset UI name, the logo and brand files in 
 
 Third-party material:
 
-- The people in the home page illustration are from [Open Peeps by Pablo Stanley](https://www.openpeeps.com/), released under CC0.
-- Geist, Inter, Instrument Serif, Noto Color Emoji and Roboto are open-licensed through Google Fonts.
-- The headline fonts in `public/fonts` (SF Compact and Futura) belong to their respective owners and are not part of the MIT licence. See `public/fonts/README.md`.
+- Geist, Inter, Plus Jakarta Sans and Roboto are open-licensed through Google Fonts.
 
 If Offset UI saves you time, a star on GitHub helps us ship the next component sooner.

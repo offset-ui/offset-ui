@@ -48,6 +48,8 @@ void main() {
   gl_FragColor = vec4(vec3(.11) * shade, shade);
 }`;
 
+const FRAME_MS = 1000 / 30;
+
 export function HeroSilk() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -75,11 +77,12 @@ export function HeroSilk() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const state = { x: 0, y: 0, toX: 0, toY: 0, hover: 0, toHover: 0, clickX: 9, clickY: 9, clickedAt: -1e5 };
     let frame = 0;
+    let drawnAt = 0;
 
     const draw = (now: number) => {
-      state.x += (state.toX - state.x) * 0.06;
-      state.y += (state.toY - state.y) * 0.06;
-      state.hover += (state.toHover - state.hover) * 0.05;
+      state.x += (state.toX - state.x) * 0.12;
+      state.y += (state.toY - state.y) * 0.12;
+      state.hover += (state.toHover - state.hover) * 0.1;
       gl.uniform2f(res, canvas.width, canvas.height);
       gl.uniform1f(time, (still ? 0 : now / 1000) + 11);
       gl.uniform2f(pointer, state.x, state.y);
@@ -89,8 +92,10 @@ export function HeroSilk() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const loop = (now: number) => {
-      draw(now);
       frame = requestAnimationFrame(loop);
+      if (now - drawnAt < FRAME_MS - 4) return;
+      drawnAt = now;
+      draw(now);
     };
 
     const point = (event: PointerEvent) => {
@@ -110,9 +115,8 @@ export function HeroSilk() {
     };
 
     const size = new ResizeObserver(() => {
-      const ratio = Math.min(devicePixelRatio, 1.5);
-      canvas.width = canvas.clientWidth * ratio;
-      canvas.height = canvas.clientHeight * ratio;
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
       gl.viewport(0, 0, canvas.width, canvas.height);
       draw(performance.now());
     });

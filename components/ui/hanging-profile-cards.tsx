@@ -9,15 +9,11 @@ import { cn } from "@/lib/utils";
 
 export type HangingProfile = { name: string; role: string; image?: string; href?: string };
 
-export type HangingProfileColors = { surface: string; rope: string };
-
 export type HangingProfileCardsProps = {
   cards?: HangingProfile[];
-  colors?: Partial<HangingProfileColors>;
   swing?: number;
   tilt?: number;
   className?: string;
-  ariaLabel?: string;
 };
 
 type Point = { x: number; y: number };
@@ -30,7 +26,8 @@ const DEFAULT_CARDS: HangingProfile[] = [
   { name: "Noah Williams", role: "Product Designer" },
   { name: "Amina Yusuf", role: "Brand Designer" },
 ];
-const DEFAULT_COLORS: HangingProfileColors = { surface: "#ffffff", rope: "#26262b" };
+const SURFACE = "#ffffff";
+const ROPE = "#26262b";
 const PORTRAITS = [
   { bg: "#e9c4ea", skin: "#e6a07e", hair: "#a23fd0", shirt: "#8f3fc2" },
   { bg: "#d8d2ea", skin: "#eea585", hair: "#2a211f", shirt: "#7d746d" },
@@ -90,6 +87,7 @@ const TILTS = [4.83, 1.5, -2.19, -0.09, 3, -3.2];
 const STEP = 1000 / 60;
 const MAX_CATCH_UP = 50;
 const WARM_UP_STEPS = 240;
+const WARM_UP_SLICE = 8;
 const CALM_FRAMES = 20;
 const REST_EPSILON = 0.02;
 const DRAG_THRESHOLD = 5;
@@ -235,8 +233,6 @@ function buildWorld(matter: typeof Matter, count: number, swing: number, calmer:
       if (speed > MAX_KNOT_STEP) Vector.add(knot.positionPrev, Vector.mult(velocity, MAX_KNOT_STEP / speed), knot.position);
     });
   };
-  for (let i = 0; i < WARM_UP_STEPS; i++) step();
-
   return {
     width,
     knots,
@@ -300,11 +296,10 @@ function Portrait({ skin, hair, shirt }: (typeof PORTRAITS)[number]) {
   );
 }
 
-export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing = 0.5, tilt = 0.5, className, ariaLabel = "Hanging profile cards" }: HangingProfileCardsProps) {
+export function HangingProfileCards({ cards = DEFAULT_CARDS, swing = 0.5, tilt = 0.5, className }: HangingProfileCardsProps) {
   const profiles = cards.slice(0, MAX_CARDS);
   const count = profiles.length;
   const { width, intervals } = geometry(count);
-  const { surface, rope } = { ...DEFAULT_COLORS, ...colors };
 
   const root = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
@@ -340,10 +335,15 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
     let alive = true;
     let dispose = () => {};
 
-    import("matter-js").then(({ default: matter }) => {
+    import("matter-js").then(async ({ default: matter }) => {
       if (!alive) return;
       const calmer = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const sim = buildWorld(matter, count, swing, calmer);
+      for (let i = 0; i < WARM_UP_STEPS; i++) {
+        if (i % WARM_UP_SLICE === 0) await new Promise((done) => setTimeout(done));
+        if (!alive) return;
+        sim.step();
+      }
       world.current = sim;
       let raf = 0;
       let last = 0;
@@ -453,9 +453,9 @@ export function HangingProfileCards({ cards = DEFAULT_CARDS, colors = {}, swing 
   return (
     <section
       ref={root}
-      aria-label={ariaLabel}
+      aria-label="Hanging profile cards"
       className={cn("relative w-full touch-pan-y select-none overflow-hidden", className)}
-      style={{ aspectRatio: `${width} / ${HEIGHT}`, maxHeight: `max(${HEIGHT}px, 100vh)`, "--surface": surface, "--ink": readableOn(surface), "--rope": rope, "--tilt": clamp(tilt) } as CSSProperties}
+      style={{ aspectRatio: `${width} / ${HEIGHT}`, maxHeight: `max(${HEIGHT}px, 100vh)`, "--surface": SURFACE, "--ink": readableOn(SURFACE), "--rope": ROPE, "--tilt": clamp(tilt) } as CSSProperties}
     >
       <div ref={scene} className="absolute left-1/2 top-0 origin-top" style={{ width, height: HEIGHT, translate: "-50% 0", scale: 0 }}>
         {profiles.map((profile, i) => {

@@ -2,7 +2,7 @@ import ts from "typescript";
 import type { ComponentEntry } from "@/lib/registry";
 import { readSource } from "@/lib/source";
 
-type PropRow = {
+export type PropRow = {
   name: string;
   type: string;
   required: boolean;
@@ -74,7 +74,8 @@ export function getProps(entry: Pick<ComponentEntry, "file" | "propDocs" | "cont
     const groupMembers = named && findTypeMembers(source, named[1]);
     groupMembers?.filter(ts.isPropertySignature).forEach((groupMember) => known.add(memberName(groupMember)));
   }
-  const stale = Object.keys({ ...docs, ...entry.controls }).filter((key) => !known.has(key));
+  const tuned = Object.keys(entry.controls ?? {}).filter((key) => !entry.controls![key].demoOnly);
+  const stale = [...Object.keys(docs), ...tuned].filter((key) => !known.has(key));
   if (stale.length) throw new Error(`propDocs or controls for ${entry.file} mention props that do not exist: ${stale.join(", ")}`);
 
   return props;

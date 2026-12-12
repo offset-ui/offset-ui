@@ -6,36 +6,20 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { animate, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { cn } from "@/lib/utils";
 
-export type GrabToggleColors = {
-  track: string;
-  trackOn: string;
-  knob: string;
-  knobOn: string;
-  skin: string;
-  sleeve: string;
-};
-
 export type GrabToggleProps = {
-  size?: "small" | "medium" | "large";
+  size?: "small" | "medium";
   checked?: boolean;
-  defaultChecked?: boolean;
   disabled?: boolean;
-  colors?: Partial<GrabToggleColors>;
-  ariaLabel?: string;
   onCheckedChange?: (checked: boolean) => void;
   className?: string;
 };
 
-const COLORS: GrabToggleColors = {
-  track: "#DEDEDE",
-  trackOn: "#D2F8FF",
-  knob: "#FFFFFF",
-  knobOn: "#0089EB",
-  skin: "#FFD28B",
-  sleeve: "#0089EB",
-};
-
-const SIZES = { small: 44, medium: 46, large: 48 };
+const TRACK = "#DEDEDE";
+const TRACK_ON = "#D2F8FF";
+const KNOB_OFF = "#FFFFFF";
+const KNOB_ON = "#0089EB";
+const SKIN_TONE = "#FFD28B";
+const SIZES = { small: 32, medium: 56 };
 const WIDTH = 394;
 const HEIGHT = 191;
 const KNOB = 157;
@@ -88,8 +72,8 @@ const THUMB = (
   />
 );
 
-export function GrabToggle({ size = "medium", checked, defaultChecked = false, disabled = false, colors, ariaLabel = "Toggle", onCheckedChange, className }: GrabToggleProps) {
-  const [inner, setInner] = useState(defaultChecked);
+export function GrabToggle({ size = "medium", checked, disabled = false, onCheckedChange, className }: GrabToggleProps) {
+  const [inner, setInner] = useState(false);
   const value = checked ?? inner;
   const [initial] = useState(value);
   const shown = useRef(value);
@@ -99,7 +83,6 @@ export function GrabToggle({ size = "medium", checked, defaultChecked = false, d
   const knobRef = useRef<HTMLSpanElement>(null);
   const hands = useRef<(SVGSVGElement | null)[]>([]);
   const thumbs = useRef<(SVGSVGElement | null)[]>([]);
-  const { track, trackOn, knob, knobOn, skin, sleeve } = { ...COLORS, ...colors };
   const scale = SIZES[size] / HEIGHT;
 
   useEffect(() => {
@@ -123,8 +106,8 @@ export function GrabToggle({ size = "medium", checked, defaultChecked = false, d
 
     const colourTiming = reduceMotion ? { duration: 0 } : { duration: 0.25, delay: DURATION / 3, ease: EASE };
     const controls: AnimationPlaybackControls[] = [
-      animate(pill.current!, { background: value ? trackOn : track }, colourTiming),
-      animate(knobRef.current!, { background: value ? knobOn : knob }, colourTiming),
+      animate(pill.current!, { background: value ? TRACK_ON : TRACK }, colourTiming),
+      animate(knobRef.current!, { background: value ? KNOB_ON : KNOB_OFF }, colourTiming),
       animate(0, 1, {
         duration: reduceMotion ? 0 : DURATION,
         ease: "linear",
@@ -144,7 +127,7 @@ export function GrabToggle({ size = "medium", checked, defaultChecked = false, d
       controls.forEach((c) => c.stop());
       busy.current = false;
     };
-  }, [value, reduceMotion, track, trackOn, knob, knobOn]);
+  }, [value, reduceMotion]);
 
   function toggle() {
     if (busy.current || disabled) return;
@@ -158,10 +141,10 @@ export function GrabToggle({ size = "medium", checked, defaultChecked = false, d
       type="button"
       role="switch"
       aria-checked={value}
-      aria-label={ariaLabel}
+      aria-label="Toggle"
       disabled={disabled}
       onClick={toggle}
-      style={{ width: WIDTH * scale, height: HEIGHT * scale, background: initial ? trackOn : track, "--gt-skin": skin, "--gt-sleeve": sleeve, "--gt-on": knobOn } as CSSProperties}
+      style={{ width: WIDTH * scale, height: HEIGHT * scale, background: initial ? TRACK_ON : TRACK, "--gt-skin": SKIN_TONE, "--gt-sleeve": KNOB_ON, "--gt-on": KNOB_ON } as CSSProperties}
       className={cn(
         "relative shrink-0 cursor-pointer overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--gt-on)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
         className,
@@ -176,7 +159,7 @@ export function GrabToggle({ size = "medium", checked, defaultChecked = false, d
         <span
           ref={knobRef}
           className="absolute left-0 top-[17px] rounded-full"
-          style={{ width: KNOB, height: KNOB, transform: `translateX(${initial ? ON_X : OFF_X}px)`, background: initial ? knobOn : knob }}
+          style={{ width: KNOB, height: KNOB, transform: `translateX(${initial ? ON_X : OFF_X}px)`, background: initial ? KNOB_ON : KNOB_OFF }}
         />
         {SIDES.map((s, i) => (
           <Art

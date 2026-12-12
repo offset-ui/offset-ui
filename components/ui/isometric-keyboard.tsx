@@ -6,21 +6,14 @@ import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointe
 import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-export type IsometricKeyboardColors = {
-  surface: string;
-  accent: string;
-};
-
 export type IsometricKeyboardProps = {
   theme?: "light" | "dark";
-  colors?: Partial<IsometricKeyboardColors>;
-  keyboard?: boolean;
-  onKeyActivate?: (label: string | null) => void;
+  color?: string;
   className?: string;
 };
 
-const LIGHT: IsometricKeyboardColors = { surface: "#ffffff", accent: "#2563eb" };
-const DARK: IsometricKeyboardColors = { surface: "#0b0c0d", accent: "#ffffff" };
+const LIGHT = { surface: "#ffffff", accent: "#2563eb" };
+const DARK = { surface: "#0b0c0d", accent: "#ffffff" };
 
 const UNIT = 11;
 const GAP = 1.8;
@@ -154,22 +147,16 @@ function keyIndex(code: string) {
   return matches ? matches[Math.min(sided?.[2] === "Right" ? 1 : 0, matches.length - 1)] : -1;
 }
 
-export function IsometricKeyboard({ theme, colors, keyboard = true, onKeyActivate, className }: IsometricKeyboardProps) {
+export function IsometricKeyboard({ theme, color, className }: IsometricKeyboardProps) {
   const reduce = useReducedMotion();
   const sideRefs = useRef<(SVGPathElement | null)[]>([]);
   const topRefs = useRef<(SVGPathElement | null)[]>([]);
   const retargetRef = useRef<(over: Point | null) => void>(() => {});
-  const onActivateRef = useRef(onKeyActivate);
-
-  useEffect(() => {
-    onActivateRef.current = onKeyActivate;
-  }, [onKeyActivate]);
 
   useEffect(() => {
     const state = KEYS.map((k) => ({ x: k.rest, v: 0, t: k.rest, drawn: -1, opacity: -1 }));
     const held = new Set<number>();
     let over: Point | null = null;
-    let nearest = -1;
     let raf = 0;
     let last = 0;
 
@@ -222,22 +209,12 @@ export function IsometricKeyboard({ theme, colors, keyboard = true, onKeyActivat
     };
 
     const retarget = () => {
-      let best = -1;
-      let bestDist = Infinity;
       KEYS.forEach((k, i) => {
         const dist = over ? Math.hypot(k.x - over[0], k.y - over[1]) : Infinity;
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = i;
-        }
         const u = dist / WAVE;
         const base = over ? (u < 1 ? REST * (1 - u) * (1 - u) : 0) : k.rest;
         state[i].t = held.has(i) ? Math.max(base, REST) : base;
       });
-      if (best !== nearest) {
-        nearest = best;
-        onActivateRef.current?.(best >= 0 ? KEYS[best].label : null);
-      }
       if (!raf) {
         last = 0;
         raf = requestAnimationFrame(frame);
@@ -253,10 +230,8 @@ export function IsometricKeyboard({ theme, colors, keyboard = true, onKeyActivat
       if (!down && e.code.startsWith("Meta")) held.clear();
       const i = keyIndex(e.code);
       if (i < 0) return;
-      if (down) {
-        held.add(i);
-        if (!e.repeat) onActivateRef.current?.(KEYS[i].label);
-      } else held.delete(i);
+      if (down) held.add(i);
+      else held.delete(i);
       retarget();
     };
     const release = () => {
@@ -266,11 +241,9 @@ export function IsometricKeyboard({ theme, colors, keyboard = true, onKeyActivat
     const keydown = onKey(true);
     const keyup = onKey(false);
 
-    if (keyboard) {
-      window.addEventListener("keydown", keydown);
-      window.addEventListener("keyup", keyup);
-      window.addEventListener("blur", release);
-    }
+    window.addEventListener("keydown", keydown);
+    window.addEventListener("keyup", keyup);
+    window.addEventListener("blur", release);
     KEYS.forEach((_, i) => draw(i));
 
     return () => {
@@ -279,7 +252,7 @@ export function IsometricKeyboard({ theme, colors, keyboard = true, onKeyActivat
       window.removeEventListener("keyup", keyup);
       window.removeEventListener("blur", release);
     };
-  }, [keyboard, reduce]);
+  }, [reduce]);
 
   const aim = (e: ReactPointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -288,19 +261,21 @@ export function IsometricKeyboard({ theme, colors, keyboard = true, onKeyActivat
     retargetRef.current([X * COS + Y * SIN, -X * SIN + Y * COS]);
   };
 
-  const auto = theme === undefined && colors === undefined;
-  const palette = { ...(theme === "dark" ? DARK : LIGHT), ...colors };
-  const vars = { "--ikb-surface": palette.surface, "--ikb-accent": palette.accent, "--ikb-ink": readable(palette.surface) } as CSSProperties;
+  const palette = theme === "dark" ? DARK : LIGHT;
+  const vars = {
+    ...(theme && { "--ikb-surface": palette.surface, "--ikb-accent": palette.accent, "--ikb-ink": readable(palette.surface) }),
+    ...(color && { "--ikb-accent": color }),
+  } as CSSProperties;
 
   return (
     <div
       className={cn(
         "relative w-full select-none",
-        auto &&
+        !theme &&
           "[--ikb-surface:#ffffff] [--ikb-accent:#2563eb] [--ikb-ink:#000000] dark:[--ikb-surface:#0b0c0d] dark:[--ikb-accent:#ffffff] dark:[--ikb-ink:#ffffff]",
         className,
       )}
-      style={auto ? undefined : vars}
+      style={vars}
     >
       <svg
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}

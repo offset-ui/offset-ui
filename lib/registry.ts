@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-export type Control = { value: string | number | boolean; options?: string[]; min?: number; max?: number; step?: number };
+export type Control = { value: string | number | boolean; options?: string[]; swatches?: string[]; min?: number; max?: number; step?: number; demoOnly?: boolean };
 
 export type ComponentEntry = {
   slug: string;
@@ -9,7 +9,6 @@ export type ComponentEntry = {
   description: string;
   file: string;
   assets?: string;
-  isNew?: boolean;
   usage: string;
   notes?: string[];
   dependencies?: string[];
@@ -18,29 +17,25 @@ export type ComponentEntry = {
 };
 
 type Entry = Omit<ComponentEntry, "file" | "assets"> & { assets?: true };
-export type NavItem = Pick<ComponentEntry, "slug" | "name" | "description" | "category" | "isNew">;
+export type NavItem = Pick<ComponentEntry, "slug" | "name" | "description" | "category">;
 
 const ENTRIES: Entry[] = [
   {
     slug: "knit-image-preview",
-    controls: { showStatus: { value: true } },
+    controls: { status: { value: "generating", options: ["generating", "completed", "error", "idle"] }, progress: { value: 0, min: 0, max: 100, step: 1 }, aspectRatio: { value: "1:1", options: ["1:1", "3:4", "9:16"] }, yarn: { value: "#c4342a", swatches: ["#c4342a","#1f6f54","#27509b","#6d3f8f"] } },
     category: "Playful",
     name: "Knit Image Loader (Winter Edition)",
-    description: "A winter loading card for AI image generation. Needles knit winter bands from the bottom up as progress arrives, then the fabric blurs away to reveal your picture, with a share button.",
+    description: "A winter loading card for AI image generation. Needles knit winter bands from the bottom up as progress arrives, then the fabric blurs away to reveal your picture.",
     propDocs: {
       status: "Where the generation is: idle, generating, completed or error.",
       progress: "Real progress from 0 to 100. Leave it out when your API reports none; the fabric then knits slowly and never claims a percentage.",
       image: "URL of the generated image. It can arrive only at completion.",
-      alt: "Description of the generated image.",
-      prompt: "The prompt, shown under the stage name until the image is ready.",
-      showStatus: "Show the stage name, progress and prompt under the card. Turn off for grids.",
       colors: "Embroidery thread and fabric colours.",
       yarn: "Colour of the stitches and the yarn.",
       linen: "Colour of the fabric.",
       aspectRatio: "Shape of the card as a CSS aspect ratio, for example \"1 / 1\", \"3 / 4\" or \"9 / 16\".",
       className: "Extra classes for the whole component, for example to set a maximum width.",
-      onRetry: "Shows a Try again button in the error state and is called when it is pressed.",
-      onShare: "Shows a share button on the finished image and is called when it is pressed.",
+      onRetry: "Runs when Try again is pressed. The button only shows if you pass this.",
     },
     usage: `import { KnitImagePreview } from "@/components/ui/knit-image-preview";
 
@@ -48,13 +43,10 @@ const ENTRIES: Entry[] = [
   status={status}
   progress={progress}
   image={imageUrl}
-  alt={prompt}
-  prompt={prompt}
   aspectRatio="3 / 4"
   onRetry={generate}
-  onShare={share}
 />`,
-    notes: ["Set status to \"completed\" and pass image when generation ends; the final reveal starts once the image has loaded.", "Mounting with status \"completed\" shows the image at once.", "The Try again and share buttons appear only when you pass onRetry and onShare."],
+    notes: ["Set status to \"completed\" and pass image when generation ends; the final reveal starts once the image has loaded.", "Mounting with status \"completed\" shows the image at once.", "The Try again button appears only when you pass onRetry."],
   },
   {
     slug: "hanging-profile-cards",
@@ -65,12 +57,8 @@ const ENTRIES: Entry[] = [
     dependencies: ["matter-js"],
     propDocs: {
       cards: "Up to six profiles, each with a name, a role and optionally an image URL and a profile link.",
-      colors: "Card and rope colours; the text colour is picked to stay readable.",
-      surface: "Card background, also the clip, the slot and the hook.",
-      rope: "Colour of the rope.",
       tilt: "How far a card turns towards the pointer, from 0 (flat) to 1 (strong 3D tilt). The holographic sheen follows the same pointer.",
       swing: "How loose the cards feel, from 0 (heavy, settles fast) to 1 (swings freely).",
-      ariaLabel: "Accessible name of the group.",
       className: "Extra classes for the outer wrapper, for example to set a maximum width.",
     },
     usage: `import { HangingProfileCards } from "@/components/ui/hanging-profile-cards";
@@ -87,48 +75,34 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "memory-camera",
-    controls: { scale: { value: 0.7, min: 0.4, max: 0.9, step: 0.05 }, scatter: { value: "loose", options: ["loose", "tidy"] }, tilt: { value: true } },
+    controls: { scatter: { value: "loose", options: ["loose", "tidy"] }, tilt: { value: true }, replay: { value: true } },
     category: "Playful",
     name: "Memory Camera",
     description: "A retro camera that prints a stamp-cutout memory on every shutter tap, with a flash, recoil, cursor tilt and a scrapbook row.",
     assets: true,
     propDocs: {
       images: "Up to five image URLs. Without it, a set of flower placeholders is used.",
-      scale: "Overall size. 1 is the 735px design frame.",
-      stampMask: "Cut the stamp edge into each image. Turn off if your images already have it.",
-      paper: "Colour of the paper the stamps are printed on.",
       scatter: "How the printed stamps sit in the row: neatly or scattered.",
       tilt: "The camera leans toward the cursor.",
       replay: "Show a Replay button once every memory is collected.",
-      counterLabel: "Builds the counter text, for example 3/5 memories collected.",
-      onCapture: "Called after each print, with its index.",
-      onComplete: "Called when the last memory is printed.",
-      onReset: "Called when Replay is pressed.",
     },
     usage: `import { MemoryCamera } from "@/components/ui/memory-camera";
 
-<MemoryCamera
-  images={["/photos/1.jpg", "/photos/2.jpg", "/photos/3.jpg"]}
-  onComplete={() => console.log("all collected")}
-/>`,
-    notes: ["Shows flower placeholders until you pass your own images.", "Pass stampMask={false} if your images already have the stamp edge baked in."],
+<MemoryCamera images={["/photos/1.jpg", "/photos/2.jpg", "/photos/3.jpg"]} />`,
+    notes: ["Shows flower placeholders until you pass your own images."],
   },
   {
     slug: "checklist",
-    controls: { particles: { value: 100, min: 0, max: 200, step: 10 } },
+    controls: { particles: { value: 100, min: 0, max: 200, step: 10 }, color: { value: "#008cff", swatches: ["#008cff","#16a34a","#f97316","#7c3aed"] } },
     category: "Forms & Inputs",
     name: "Checklist",
     description: "A hand-drawn check-off list: the tick draws itself, a pen scribble strikes the task, and unchecking dissolves it into particles.",
     propDocs: {
       items: "The tasks, each with a unique id and a label. Add disabled: true to lock one.",
       checked: "Controls which ids are checked. Leave it out to let the list manage itself.",
-      defaultChecked: "Ids that start checked when the list manages itself.",
-      colors: "Card and accent colours; the tick and the dividers are derived.",
-      surface: "Card background.",
-      accent: "Checkbox, strike-through, text and particle colour.",
+      color: "Checkbox, strike-through, text and particle colour; the card tint is derived.",
       particles: "How many particles the strike dissolves into when a task is unchecked.",
-      ariaLabel: "Accessible name of the list.",
-      onCheckedChange: "Called with the full list of checked ids.",
+      onCheckedChange: "Runs when a task is ticked or unticked, with every checked id.",
     },
     usage: `import { Checklist } from "@/components/ui/checklist";
 
@@ -143,24 +117,15 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "grab-toggle",
-    controls: { size: { value: "medium", options: ["small", "medium", "large"] }, disabled: { value: false } },
+    controls: { size: { value: "medium", options: ["small", "medium"] }, disabled: { value: false } },
     category: "Forms & Inputs",
     name: "Grab Toggle",
     description: "A switch where a cartoon hand reaches in, grabs the knob and drags it across.",
     propDocs: {
-      size: "Small, medium or large.",
+      size: "Small or medium.",
       checked: "Controlled value. Leave it out to let the switch manage itself.",
-      defaultChecked: "Starting position when uncontrolled.",
       disabled: "Dims the switch and blocks clicks.",
-      colors: "Track, knob, hand and sleeve colours; the shading is derived.",
-      track: "Track colour when off.",
-      trackOn: "Track colour when on.",
-      knob: "Knob colour when off.",
-      knobOn: "Knob colour when on; also the focus ring.",
-      skin: "Colour of the hand and thumb.",
-      sleeve: "Colour of the sleeve cuff.",
-      ariaLabel: "Accessible name read by screen readers.",
-      onCheckedChange: "Called with the new value when the switch is clicked.",
+      onCheckedChange: "Runs when the switch is clicked, with the new value.",
       className: "Extra classes for the switch button.",
     },
     usage: `import { GrabToggle } from "@/components/ui/grab-toggle";
@@ -169,26 +134,22 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "isometric-keyboard",
-    controls: { theme: { value: "light", options: ["light", "dark"] }, keyboard: { value: true } },
+    controls: { theme: { value: "light", options: ["light", "dark"] }, color: { value: "#2563eb", swatches: ["#2563eb","#16a34a","#f97316","#7c3aed"] } },
     category: "Playful",
     name: "Isometric Keyboard",
     description: "An isometric keyboard whose keys press in a wave that follows the cursor.",
     propDocs: {
       theme: "Force light or dark. Leave it out to follow the page theme.",
-      colors: "Surface and accent colours; the key outlines are derived from them.",
-      surface: "Fill of the board and the keys.",
-      accent: "Colour of a pressed key.",
-      keyboard: "Also light up keys when the real keyboard is pressed.",
-      onKeyActivate: "Called with the key label under the pointer or just typed, and null when the pointer leaves.",
+      color: "Colour of a pressed key.",
       className: "Extra classes for the wrapper, for example to set the width.",
     },
     usage: `import { IsometricKeyboard } from "@/components/ui/isometric-keyboard";
 
-<IsometricKeyboard theme="light" onKeyActivate={(label) => console.log(label)} />`,
+<IsometricKeyboard theme="light" color="#2563eb" />`,
   },
   {
     slug: "share-panel",
-    controls: { maxRecipients: { value: 5, min: 1, max: 10 } },
+    controls: { title: { value: "Share" }, link: { value: "xyz.com/previewlink/note/453" }, error: { value: "" } },
     category: "Forms & Inputs",
     name: "Share Panel",
     description: "A share dialog with copy link, an anyone-with-the-link switch and an invite list with animated rows.",
@@ -196,18 +157,11 @@ const ENTRIES: Entry[] = [
     propDocs: {
       title: "Heading of the panel.",
       link: "The link that is shown and copied.",
-      maxRecipients: "How many people can be invited at once.",
-      allowAnyone: "Controls the anyone-with-the-link switch. Leave it out to let the panel manage it.",
+      error: "An error message from your own logic, shown under the invite field.",
       recipients: "Controls the invited people. Leave it out to let the panel manage the list.",
-      colors: "Panel colours; the greys and borders are derived from them.",
-      background: "Panel and switch-thumb colour.",
-      text: "Text colour.",
-      accent: "Switch, Invite button and focus colour.",
-      onAllowAnyoneChange: "Called when the switch is toggled.",
-      onRecipientsChange: "Called with the new list whenever it changes.",
-      onCopyLink: "Called after the link is copied.",
-      onInvite: "Called before someone is added; reject to show an error.",
-      onRemove: "Called with the id of a removed person.",
+      onAllowAnyoneChange: "Runs when the access switch is toggled, with the new value.",
+      onInvite: "Runs before someone is added, with their name and email. Reject to show an error.",
+      onRemove: "Runs when a person is removed, with their id.",
     },
     usage: `import { SharePanel } from "@/components/ui/share-panel";
 
@@ -215,21 +169,15 @@ const ENTRIES: Entry[] = [
   },
   {
     slug: "dynamic-metrics-chart",
+    controls: { title: { value: "Overview" }, color: { value: "#d2ebff", swatches: ["#d2ebff","#d9f5e0","#ffe4cc","#ece3ff"] }, emptyState: { value: false, demoOnly: true } },
     category: "Data",
     name: "Dynamic Metrics Chart",
     description: "A sales and units chart with timeframe tabs, animated bars and a built-in empty state.",
     propDocs: {
       title: "Heading of the card.",
       frames: "One entry per tab: label, sales, units, salesChange, unitsChange, points (one bar each) and labels (x axis). Without it, demo data is shown.",
-      timeframe: "The selected tab's label. Leave it out to let the chart manage it.",
-      colors: "Card colours; the greys, borders and tooltip are derived from them.",
-      surface: "Card background.",
-      text: "Text colour; also the tooltip background.",
-      bar: "Bar colour.",
-      formatSales: "Turns a sales number into text, for example a currency format.",
-      formatUnits: "Turns a units number into text.",
-      onTimeframeChange: "Called with the label of the tab that was picked.",
-      onRefresh: "Called when the Refresh button in the empty state is pressed.",
+      color: "Bar colour.",
+      onRefresh: "Runs when Refresh is pressed in the empty state.",
     },
     usage: `import { DynamicMetricsChart, type MetricsFrame } from "@/components/ui/dynamic-metrics-chart";
 
@@ -252,16 +200,14 @@ const frames: MetricsFrame[] = [
   },
   {
     slug: "proximity-scroll-indicator",
-    controls: { position: { value: "top", options: ["top", "bottom"] } },
+    controls: { position: { value: "top", options: ["top", "bottom", "left", "right"] }, color: { value: "#0047f9", swatches: ["#0047f9","#16a34a","#f97316","#111111"] } },
     category: "Navigation",
     name: "Proximity Scroll Indicator",
     description: "A tiny progress ring that expands into a section navigator, with a hover zoom that follows the cursor.",
     propDocs: {
       sections: "The headings to track, each with the id of an element on the page and a label.",
-      colors: "Card and ring colours; the track and text colours are derived.",
-      surface: "Card background.",
-      progress: "Colour of the progress ring and the active heading line.",
-      position: "Pin it to the top or the bottom of the screen.",
+      position: "Pin it to the top, bottom, left or right of the screen.",
+      color: "Colour of the progress ring and the active heading line.",
       className: "Extra classes for the fixed wrapper, for example to move it sideways.",
     },
     usage: `import { ProximityScrollIndicator } from "@/components/ui/proximity-scroll-indicator";
@@ -277,47 +223,35 @@ const frames: MetricsFrame[] = [
   },
   {
     slug: "imposter-captcha",
-    controls: { difficulty: { value: "normal", options: ["easy", "normal", "hard"] }, target: { value: 5, min: 3, max: 9 }, duration: { value: 10, min: 5, max: 30 } },
+    controls: { difficulty: { value: "normal", options: ["easy", "normal", "hard"] }, target: { value: 5, min: 3, max: 9 } },
     category: "Forms & Inputs",
     name: "Imposter Captcha",
     description: "A whack-the-imposter verification game: catch the imposters before the timer runs out, then watch the keys collapse into a verified reveal.",
     assets: true,
     propDocs: {
-      target: "Imposters to catch.",
-      duration: "Seconds on the clock. 0 means untimed.",
       difficulty: "How fast imposters pop up and hide.",
-      scale: "Card size. 1 is 582px wide; it also shrinks to fit its container.",
-      colors: "Card and button colours.",
-      surface: "Card background.",
-      accent: "Background of the counter pill and the Retry button.",
-      text: "Replace the headline, subtitle and button labels.",
-      assetPath: "Folder in /public that holds the artwork.",
-      onSuccess: "Called when every imposter is caught.",
-      onFail: "Called when time runs out, with the number missed.",
-      onRetry: "Called when the player presses Retry.",
+      target: "Imposters to catch.",
+      onSuccess: "Runs when every imposter is caught.",
+      onFail: "Runs when time runs out, with the number missed.",
+      onRetry: "Runs when the player presses Retry.",
       className: "Extra classes for the outer wrapper.",
     },
     usage: `import { ImposterCaptcha } from "@/components/ui/imposter-captcha";
 
 <ImposterCaptcha
-  target={5}
-  duration={10}
   difficulty="normal"
+  target={5}
   onSuccess={() => setVerified(true)}
+  onRetry={reload}
   onFail={(missed) => console.log(missed)}
 />`,
-    notes: ["Uses the font of the page it is in.", "Set duration={0} for an untimed round (accessibility option)."],
+    notes: ["Uses the font of the page it is in."],
   },
 ];
 
 export const COMPONENTS: ComponentEntry[] = ENTRIES.map((entry) => ({ ...entry, file: `components/ui/${entry.slug}.tsx`, assets: entry.assets && `public/${entry.slug}` }));
 
-export const LATEST = COMPONENTS[0];
-
-export const NAV: NavItem[] = COMPONENTS.map(({ slug, name, description, category, isNew }) => ({ slug, name, description, category, isNew }));
-
-export type NavGroup = [string, NavItem[]];
-export const NAV_GROUPS: NavGroup[] = Object.entries(NAV.reduce<Record<string, NavItem[]>>((groups, item) => ({ ...groups, [item.category]: [...(groups[item.category] ?? []), item] }), {}));
+export const NAV: NavItem[] = COMPONENTS.map(({ slug, name, description, category }) => ({ slug, name, description, category }));
 
 export const requireComponent = (slug: string) => COMPONENTS.find((c) => c.slug === slug) ?? notFound();
 

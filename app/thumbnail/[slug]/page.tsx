@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LiveThumbnail } from "@/components/docs/live-thumbnail";
+import { DemoStage } from "@/components/docs/demo-stage";
 import { componentParams, requireComponent } from "@/lib/registry";
 import thumbnailSize from "@/lib/thumbnail-size.json";
 
@@ -12,7 +12,7 @@ export default async function ThumbnailCapture({ params }: PageProps<"/thumbnail
   requireComponent(slug);
   return (
     <div className="relative overflow-hidden bg-stage" style={thumbnailSize}>
-      <LiveThumbnail slug={slug} />
+      <DemoStage slug={slug} maxScale={1.4} />
     </div>
   );
 }

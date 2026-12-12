@@ -28,7 +28,7 @@ export default async function ComponentImage({ params }: { params: Promise<{ slu
       >
         <OgImage src={logoDataUri()} {...logoSize(300)} />
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", width: 96, height: 8, borderRadius: 4, background: BRAND.pink }} />
+          <div style={{ display: "flex", width: 96, height: 8, borderRadius: 4, background: BRAND.paper }} />
           <div style={{ display: "flex", fontSize: 84, fontWeight: 700, lineHeight: 1.05 }}>{entry.name}</div>
           <div style={{ display: "flex", fontSize: 32, lineHeight: 1.35, color: OG_TEXT.muted, maxWidth: 980 }}>{entry.description}</div>
         </div>

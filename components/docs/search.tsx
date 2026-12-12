@@ -1,21 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Squircle } from "@squircle-js/react";
 import type { NavItem } from "@/lib/registry";
-import { componentPath } from "@/lib/routes";
+import { componentPath, thumbnailPath } from "@/lib/routes";
+
+const LATEST_COUNT = 4;
+const LABEL = "text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted";
 
 export function Search({ items, className, pill, children }: { items: NavItem[]; className: string; pill?: boolean; children: ReactNode }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string>();
   const [active, setActive] = useState(0);
 
   const needle = query.trim().toLowerCase();
-  const results = items
-    .filter((item) => `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(needle))
-    .sort((a, b) => Number(!a.name.toLowerCase().includes(needle)) - Number(!b.name.toLowerCase().includes(needle)));
+  const filtering = needle !== "" || category !== undefined;
+  const results = filtering
+    ? items
+        .filter((item) => (!category || item.category === category) && `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(needle))
+        .sort((a, b) => Number(!a.name.toLowerCase().includes(needle)) - Number(!b.name.toLowerCase().includes(needle)))
+    : items.slice(0, LATEST_COUNT);
+  const categories = [...new Set(items.map((item) => item.category))];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -31,6 +40,10 @@ export function Search({ items, className, pill, children }: { items: NavItem[];
   const go = (slug: string) => {
     dialog.current?.close();
     router.push(componentPath(slug), { scroll: false });
+  };
+  const filter = (next: string | undefined) => {
+    setCategory(next);
+    setActive(0);
   };
 
   const trigger = (
@@ -48,52 +61,81 @@ export function Search({ items, className, pill, children }: { items: NavItem[];
         aria-label="Search components"
         onClose={() => {
           setQuery("");
-          setActive(0);
+          filter(undefined);
         }}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-        className="m-auto mt-[12vh] w-[min(560px,calc(100%-2rem))] bg-transparent p-0 text-foreground drop-shadow-2xl backdrop:bg-black/30 backdrop:backdrop-blur-sm"
+        className="m-auto mt-3 w-[min(600px,calc(100%-1.5rem))] overflow-visible bg-transparent p-0 text-ink origin-top -translate-y-3 scale-[0.96] opacity-0 drop-shadow-2xl transition-[opacity,translate,scale,display,overlay] transition-discrete duration-400 ease-spring backdrop:bg-black/25 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-300 open:translate-y-0 open:scale-100 open:opacity-100 open:backdrop:opacity-100 starting:open:-translate-y-3 starting:open:scale-[0.96] starting:open:opacity-0 starting:open:backdrop:opacity-0 motion-reduce:transition-none sm:mt-[10vh]"
       >
-        <Squircle asChild cornerRadius={16}>
-          <div className="bg-black/[.08] p-px">
-            <Squircle asChild cornerRadius={15}>
-              <div className="bg-background">
-                <input
-                  autoFocus
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setActive(0);
+        <label className="flex h-14 items-center gap-3 rounded-full bg-background px-5">
+          <Image aria-hidden src="/icons/search-ink.svg" alt="" width={18} height={18} />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + results.length) % Math.max(results.length, 1));
+              } else if (e.key === "Enter" && results[active]) go(results[active].slug);
+            }}
+            placeholder="Search components"
+            aria-label="Search components"
+            className="w-full bg-transparent text-base outline-none placeholder:text-hint"
+          />
+        </label>
+
+        <Squircle asChild cornerRadius={24}>
+          <div className="mt-2.5 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-background p-5 sm:max-h-[70vh]">
+            <p className={LABEL}>Categories</p>
+            <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
+              {categories.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={category === name}
+                  onClick={() => filter(category === name ? undefined : name)}
+                  className="group flex h-9 shrink-0 items-center gap-2 rounded-full bg-tint px-4 text-sm font-medium transition-colors focus-ring aria-pressed:bg-ink aria-pressed:text-white"
+                >
+                  {name}
+                  <span className="font-normal text-hint group-aria-pressed:text-white/70">{items.filter((item) => item.category === name).length}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 flex items-center justify-between">
+              <p className={LABEL}>{filtering ? "Results" : "Latest"}</p>
+              {filtering && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    filter(undefined);
                   }}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                      e.preventDefault();
-                      setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + results.length) % Math.max(results.length, 1));
-                    } else if (e.key === "Enter" && results[active]) go(results[active].slug);
-                  }}
-                  placeholder="Search components…"
-                  aria-label="Search components"
-                  className="w-full border-b border-black/[.08] bg-transparent px-4 py-3.5 text-base outline-none placeholder:text-stone-400"
-                />
-                <ul role="listbox" className="max-h-80 overflow-y-auto p-2">
-                  {results.map((item, i) => (
-                    <li key={item.slug} role="option" aria-selected={i === active}>
-                      <Squircle asChild cornerRadius={8}>
-                        <button
-                          type="button"
-                          onClick={() => go(item.slug)}
-                          onMouseEnter={() => setActive(i)}
-                          className={`flex w-full items-center justify-between gap-4 px-3 py-2.5 text-left text-sm ${i === active ? "bg-black/[.06]" : ""}`}
-                        >
-                          <span className="font-medium">{item.name}</span>
-                          <span className="text-xs text-stone-500">{item.category}</span>
-                        </button>
-                      </Squircle>
-                    </li>
-                  ))}
-                  {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-stone-500">No components match &ldquo;{query}&rdquo;.</li>}
-                </ul>
-              </div>
-            </Squircle>
+                  className="rounded-sm text-sm text-ink-muted hover:text-ink focus-ring"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <ul role="listbox" aria-label={filtering ? "Results" : "Latest components"} className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+              {results.map((item, i) => (
+                <li key={item.slug} role="option" aria-selected={i === active}>
+                  <button type="button" onClick={() => go(item.slug)} onMouseEnter={() => setActive(i)} className="group flex w-full flex-col gap-2 rounded-[16px] text-left focus-ring">
+                    <Squircle asChild cornerRadius={16}>
+                      <span className="relative block aspect-square w-full overflow-hidden bg-wash">
+                        <Image src={thumbnailPath(item.slug)} alt="" fill unoptimized className="scale-[1.3] object-contain transition-transform duration-300 group-hover:scale-[1.38] motion-reduce:transition-none" />
+                      </span>
+                    </Squircle>
+                    <span className={`truncate text-sm ${i === active ? "text-ink" : "text-ink-muted"}`}>{item.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {results.length === 0 && <p className="py-6 text-center text-sm text-ink-muted">No components match your search.</p>}
           </div>
         </Squircle>
       </dialog>

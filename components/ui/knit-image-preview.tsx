@@ -14,14 +14,10 @@ export type KnitImagePreviewProps = {
   status?: KnitStatus;
   progress?: number;
   image?: string;
-  alt?: string;
-  prompt?: string;
-  showStatus?: boolean;
   colors?: Partial<KnitImagePreviewColors>;
   aspectRatio?: number | string;
   className?: string;
   onRetry?: () => void;
-  onShare?: () => void;
 };
 
 type Grid = { width: number; height: number; cell: number; cols: number; rows: number; needle: number };
@@ -44,7 +40,6 @@ const SPRING = 5.5;
 const FINISH_SPRING = 10;
 const QUICKEST_TEMPO = 2.4;
 const LOOPS = 7;
-const SHARE_ICON = "M6 0V7.33M6 0 3.6 2.44M6 0 8.4 2.44M0 8.56 .37 10.07C.44 10.34 .59 10.57 .8 10.74 1.01 10.91 1.27 11 1.54 11H10.46C10.73 11 10.99 10.91 11.2 10.74 11.41 10.57 11.56 10.34 11.63 10.07L12 8.56";
 const STEEL = [
   [0, "#141418"],
   [0.3, "#a2a2ae"],
@@ -125,15 +120,15 @@ const drawLeg = (context: CanvasRenderingContext2D, { cell, cols, height }: Grid
   }
 };
 
-export function KnitImagePreview({ status = "idle", progress, image, alt = "Generated image", prompt, showStatus = true, colors = {}, aspectRatio = 1, className, onRetry, onShare }: KnitImagePreviewProps) {
+export function KnitImagePreview({ status = "idle", progress, image, colors, aspectRatio = 1, className, onRetry }: KnitImagePreviewProps) {
   const { yarn, linen } = { ...COLORS, ...colors };
   const mountedComplete = status === "completed" && !!image;
-  const [revealed, setRevealed] = useState<false | "mounted" | "knitted">(mountedComplete && "mounted");
+  const [revealed, setRevealed] = useState(mountedComplete);
   const [failed, setFailed] = useState<string>();
   if (revealed && status !== "completed") setRevealed(false);
   if (failed && status === "generating") setFailed(undefined);
   const phase: KnitStatus = failed && failed === image ? "error" : status;
-  const shown = !!revealed && phase === "completed" && !!image;
+  const shown = revealed && phase === "completed" && !!image;
   const percent = Number.isFinite(progress) ? Math.round(clamp(progress! / 100) * 100) : undefined;
   const step = percent ?? 50;
   const stage = {
@@ -203,7 +198,7 @@ export function KnitImagePreview({ status = "idle", progress, image, alt = "Gene
         state.finish += elapsed;
         if (state.finish >= CROSS_MS + REVEAL_MS) {
           state.done = true;
-          setRevealed("knitted");
+          setRevealed(true);
         }
       }
       return phase === "generating" || (phase === "completed" && !state.done) || (phase === "error" && state.snap < 1);
@@ -353,37 +348,11 @@ export function KnitImagePreview({ status = "idle", progress, image, alt = "Gene
     wake.current();
   });
 
-  const panel = !showStatus && phase === "error";
-  const statusRow = (
-    <div className={showStatus ? "mt-3 flex min-h-10 items-center justify-between gap-3 px-1.5 text-[#1d1d1d]" : panel ? "flex items-center justify-between gap-3 bg-white py-2 pl-3 pr-2 text-[#1d1d1d]" : "sr-only"}>
-      <div className="min-w-0 flex-1">
-        <p className="flex items-center justify-between gap-2 text-base font-medium leading-5">
-          <span role="status" className={cn(phase === "error" && "max-w-40")}>
-            {stage}
-          </span>
-          {phase === "generating" && percent !== undefined && (
-            <span aria-hidden className="rounded-full px-2 py-0.5 text-xs tabular-nums leading-4" style={{ color: yarn, background: `color-mix(in srgb, ${yarn} 10%, transparent)` }}>
-              {percent}%
-            </span>
-          )}
-        </p>
-        {showStatus && prompt && !shown && phase !== "error" && <p className="mt-0.5 truncate text-sm leading-4 text-[#1d1d1d]/60">Prompt: {prompt}</p>}
-      </div>
-      {phase === "error" && onRetry && (
-        <Squircle asChild cornerRadius={8}>
-          <button type="button" onClick={onRetry} className="shrink-0 bg-[#1d1d1d] px-3 py-2 text-xs font-medium leading-4 text-white outline-offset-2 focus-visible:outline-2 focus-visible:[clip-path:none]!">
-            Try again
-          </button>
-        </Squircle>
-      )}
-    </div>
-  );
-
   return (
     <div className={cn("relative w-full", className)}>
       <Squircle asChild cornerRadius={CARD_RADIUS}>
         <div ref={root} className="relative w-full" style={{ aspectRatio, background: linen }}>
-          {image && <img key={status} ref={picture} src={image} decoding="async" alt={shown ? alt : ""} onError={() => setFailed(image)} className="absolute inset-0 size-full object-cover" />}
+          {image && <img key={status} ref={picture} src={image} decoding="async" alt={shown ? "Generated image" : ""} onError={() => setFailed(image)} className="absolute inset-0 size-full object-cover" />}
           <div ref={fabric} hidden={shown} className={cn("absolute inset-0", phase === "error" && "brightness-95 saturate-50 transition-[filter] duration-500")} style={{ background: `${LINEN}, ${linen}` }}>
             <canvas ref={canvas} aria-hidden className="block size-full" />
           </div>
@@ -432,29 +401,27 @@ export function KnitImagePreview({ status = "idle", progress, image, alt = "Gene
               </g>
             ))}
           </svg>
-          {shown && onShare && (
-            <button
-              type="button"
-              aria-label="Share image"
-              onClick={onShare}
-              className={cn("absolute bottom-[9px] right-[9px] size-7 rounded-full bg-black/20 text-white backdrop-blur-[6px] transition-[opacity,background-color] duration-500 after:absolute after:-inset-2 hover:bg-black/35 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white", revealed === "knitted" && "starting:opacity-0")}
-            >
-              <svg aria-hidden viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-full">
-                <path d={SHARE_ICON} transform="translate(8 8)" />
-              </svg>
-            </button>
-          )}
         </div>
       </Squircle>
-      {panel ? (
-        <div className="absolute inset-x-3 bottom-3 drop-shadow-sm">
-          <Squircle asChild cornerRadius={16}>
-            {statusRow}
+      <div className="mt-3 flex min-h-10 items-center justify-between gap-3 px-1.5 text-[#1d1d1d]">
+        <p className="flex min-w-0 flex-1 items-center justify-between gap-2 text-base font-medium leading-5">
+          <span role="status" className={cn(phase === "error" && "max-w-40")}>
+            {stage}
+          </span>
+          {phase === "generating" && percent !== undefined && (
+            <span aria-hidden className="rounded-full px-2 py-0.5 text-xs tabular-nums leading-4" style={{ color: yarn, background: `color-mix(in srgb, ${yarn} 10%, transparent)` }}>
+              {percent}%
+            </span>
+          )}
+        </p>
+        {phase === "error" && onRetry && (
+          <Squircle asChild cornerRadius={8}>
+            <button type="button" onClick={onRetry} className="shrink-0 bg-[#1d1d1d] px-3 py-2 text-xs font-medium leading-4 text-white outline-offset-2 focus-visible:outline-2 focus-visible:[clip-path:none]!">
+              Try again
+            </button>
           </Squircle>
-        </div>
-      ) : (
-        statusRow
-      )}
+        )}
+      </div>
       {phase === "generating" && <div role="progressbar" aria-label="Image generation" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="sr-only" />}
     </div>
   );

@@ -7,33 +7,19 @@ import { AnimatePresence, animate, motion, useReducedMotion, type Transition } f
 import { Squircle } from "@squircle-js/react";
 import { cn } from "@/lib/utils";
 
-export type ImposterCaptchaColors = {
-  surface: string;
-  accent: string;
-};
-
-export type ImposterCaptchaText = {
-  title: string;
-  subtitle: string;
-  retry: string;
-  verified: string;
-};
-
 export type ImposterCaptchaProps = {
-  target?: number;
-  duration?: number;
   difficulty?: "easy" | "normal" | "hard";
-  scale?: number;
-  colors?: Partial<ImposterCaptchaColors>;
-  text?: Partial<ImposterCaptchaText>;
-  assetPath?: string;
+  target?: number;
   onSuccess?: () => void;
   onFail?: (missed: number) => void;
   onRetry?: () => void;
   className?: string;
 };
 
-const COLORS: ImposterCaptchaColors = { surface: "#cf3125", accent: "#ffffff" };
+const SURFACE = "#cf3125";
+const ACCENT = "#ffffff";
+const ASSETS = "/imposter-captcha";
+const DURATION = 10;
 
 const PACE = {
   easy: { hold: [650, 1300], gap: 400, start: 700, hit: 350 },
@@ -109,17 +95,17 @@ const FINGERS = [
   { x: 1.54, y: 68.07, w: 5.911, h: 7.058, ih: 6.781 },
 ];
 
-function Imposter({ assetPath }: { assetPath: string }) {
+function Imposter() {
   return (
     <div aria-hidden className="pointer-events-none absolute overflow-hidden" style={{ left: 6.66, top: 53.1, width: 113.228, height: 78.901 }}>
-      <Art src={`${assetPath}/imposter-body.svg`} w={113.228} h={74.29} x={0} y={0} />
+      <Art src={`${ASSETS}/imposter-body.svg`} w={113.228} h={74.29} x={0} y={0} />
       {FINGERS.map((f) => (
         <div key={f.x} className="absolute flex items-center justify-center" style={{ left: f.x, top: f.y, width: f.w, height: f.h }}>
           <div style={{ width: 5.57, height: f.ih, background: "#f5bc91", borderRadius: 4.97, transform: "rotate(2.94deg)" }} />
         </div>
       ))}
       <div className="absolute overflow-hidden" style={{ left: 24.59, top: 0.51, width: 81.975, height: 73.778 }}>
-        <Art src={`${assetPath}/imposter-face.svg`} w={81.974} h={89.778} x={0} y={0} />
+        <Art src={`${ASSETS}/imposter-face.svg`} w={81.974} h={89.778} x={0} y={0} />
       </div>
     </div>
   );
@@ -136,7 +122,7 @@ const FRAGMENTS = [
   { x: 115, y: 73, w: 6 },
 ];
 
-function CaughtCharacter({ assetPath }: { assetPath: string }) {
+function CaughtCharacter() {
   const { reduce, t } = useMotionPrefs();
   const delay = reduce ? 0 : COLLAPSE.reveal;
   const pop = (extra: number) => t({ type: "spring", stiffness: 380, damping: 20, mass: 0.7, delay: delay + extra });
@@ -150,9 +136,9 @@ function CaughtCharacter({ assetPath }: { assetPath: string }) {
       transition={t({ ...REVEAL, delay, opacity: { duration: 0.12, delay } })}
     >
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t({ duration: 0.3, delay: delay + 0.1 })}>
-        <Art src={`${assetPath}/orbit.png`} w={227} h={47} x={45} y={57} />
+        <Art src={`${ASSETS}/orbit.png`} w={227} h={47} x={45} y={57} />
       </motion.div>
-      <Art src={`${assetPath}/caught.svg`} w={184.44} h={202.001} x={68} y={103} />
+      <Art src={`${ASSETS}/caught.svg`} w={184.44} h={202.001} x={68} y={103} />
       {STARS.map((s, i) => (
         <motion.div
           key={s.src}
@@ -162,7 +148,7 @@ function CaughtCharacter({ assetPath }: { assetPath: string }) {
           animate={{ scale: 1, rotate: 0 }}
           transition={pop(0.12 + i * 0.07)}
         >
-          <Art src={`${assetPath}/${s.src}.svg`} w={s.w} h={s.h} />
+          <Art src={`${ASSETS}/${s.src}.svg`} w={s.w} h={s.h} />
         </motion.div>
       ))}
       {FRAGMENTS.map((f, i) => (
@@ -182,7 +168,6 @@ function CaughtCharacter({ assetPath }: { assetPath: string }) {
 
 type KeyProps = {
   index: number;
-  assetPath: string;
   raised: boolean;
   carriesImposter: boolean;
   collapsed: boolean;
@@ -190,7 +175,7 @@ type KeyProps = {
   onPress: (index: number, el: HTMLElement) => void;
 };
 
-function Key({ index, assetPath, raised, carriesImposter, collapsed, collapseDelay, onPress }: KeyProps) {
+function Key({ index, raised, carriesImposter, collapsed, collapseDelay, onPress }: KeyProps) {
   const { t } = useMotionPrefs();
   const col = index % 3;
   const row = Math.floor(index / 3);
@@ -203,7 +188,7 @@ function Key({ index, assetPath, raised, carriesImposter, collapsed, collapseDel
       animate={collapsed ? { x: -(col - 1) * COL_PITCH, y: -(row - 1) * ROW_PITCH, scale: 0.15, opacity: 0 } : { x: 0, y: 0, scale: 1, opacity: 1 }}
       transition={t(collapsed ? { duration: COLLAPSE.duration, delay: collapseDelay, ease: [0.55, 0, 0.9, 0.45] } : { type: "spring", stiffness: 260, damping: 24 })}
     >
-      {carriesImposter && <Imposter assetPath={assetPath} />}
+      {carriesImposter && <Imposter />}
       <motion.button
         type="button"
         aria-label={`Key ${label ?? index + 1}${raised ? ", imposter here" : ""}`}
@@ -219,51 +204,31 @@ function Key({ index, assetPath, raised, carriesImposter, collapsed, collapseDel
           if (e.detail === 0) onPress(index, e.currentTarget);
         }}
       >
-        <Art src={`${assetPath}/keycap-${KEYCAPS[index]}.svg`} w={146.564} h={102.791} x={-9} y={-1} />
+        <Art src={`${ASSETS}/keycap-${KEYCAPS[index]}.svg`} w={146.564} h={102.791} x={-9} y={-1} />
         <span className="absolute flex items-center justify-center text-center font-bold" style={{ left: 52, top: 26, width: 21, height: 16, fontSize: 21, color: "rgba(0,0,0,0.46)", lineHeight: "normal" }}>
-          {label ?? <Art src={`${assetPath}/key-chevron.svg`} w={24.0003} h={20.2351} className="-mt-[1.5px]" />}
+          {label ?? <Art src={`${ASSETS}/key-chevron.svg`} w={24.0003} h={20.2351} className="-mt-[1.5px]" />}
         </span>
       </motion.button>
     </motion.div>
   );
 }
 
-export function ImposterCaptcha({
-  target = 5,
-  duration = 10,
-  difficulty = "normal",
-  scale = 1,
-  colors,
-  text,
-  assetPath = "/imposter-captcha",
-  onSuccess,
-  onFail,
-  onRetry,
-  className,
-}: ImposterCaptchaProps) {
+export function ImposterCaptcha({ difficulty = "normal", target = 5, onSuccess, onFail, onRetry, className }: ImposterCaptchaProps) {
   const { reduce, t } = useMotionPrefs();
-  const timed = duration > 0;
   const pace = PACE[difficulty];
-  const { surface, accent } = { ...COLORS, ...colors };
-  const ink = readable(surface);
+  const ink = readable(SURFACE);
   const onLight = ink === "#000000";
   const veil = onLight ? "0,0,0" : "255,255,255";
-  const bannerFill = `color-mix(in srgb, rgb(${veil}) 8%, ${surface})`;
+  const bannerFill = `color-mix(in srgb, rgb(${veil}) 8%, ${SURFACE})`;
   const bannerRing = `color-mix(in srgb, rgb(${veil}) 20%, ${bannerFill})`;
-  const accentInk = readable(accent);
-  const copy = {
-    title: `Whack ${target} Imposters`,
-    subtitle: `${capital(word(target))} people are hiding below. Catch them before the time runs out.`,
-    retry: "Retry",
-    verified: "Verified",
-    ...text,
-  };
+  const accentInk = readable(ACCENT);
+  const title = `Whack ${target} Imposters`;
 
   const [phase, setPhase] = useState<Phase>("playing");
   const [caught, setCaught] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const [stage, setStage] = useState<number | null>(null);
-  const [remaining, setRemaining] = useState(duration);
+  const [remaining, setRemaining] = useState(DURATION);
   const [round, setRound] = useState(0);
   const [hitIndex, setHitIndex] = useState(0);
   const [available, setAvailable] = useState(0);
@@ -295,29 +260,27 @@ export function ImposterCaptcha({
       }, holdMin + Math.random() * (holdMax - holdMin));
     };
     rest = setTimeout(pop, pace.start);
-    const tick =
-      timed &&
-      setInterval(() => {
-        const left = duration - (performance.now() - startedAt) / 1000;
-        setRemaining(Math.max(0, Math.ceil(left)));
-        if (left <= 0) {
-          setActive(null);
-          setPhase("failed");
-          failRef.current?.(target - caughtRef.current);
-        }
-      }, 100);
+    const tick = setInterval(() => {
+      const left = DURATION - (performance.now() - startedAt) / 1000;
+      setRemaining(Math.max(0, Math.ceil(left)));
+      if (left <= 0) {
+        setActive(null);
+        setPhase("failed");
+        failRef.current?.(target - caughtRef.current);
+      }
+    }, 100);
     resume.current = () => {
       clearTimeout(hold);
       clearTimeout(rest);
       rest = setTimeout(pop, pace.hit);
     };
     return () => {
-      if (tick) clearInterval(tick);
+      clearInterval(tick);
       clearTimeout(hold);
       clearTimeout(rest);
       resume.current = null;
     };
-  }, [phase, round, timed, duration, pace, target]);
+  }, [phase, round, pace, target]);
 
   useLayoutEffect(() => {
     const el = root.current!;
@@ -348,7 +311,7 @@ export function ImposterCaptcha({
     setCaught(0);
     setActive(null);
     setStage(null);
-    setRemaining(duration);
+    setRemaining(DURATION);
     setPhase("playing");
     setRound((r) => r + 1);
   }
@@ -358,20 +321,20 @@ export function ImposterCaptcha({
   const verified = phase === "verified";
   const failed = phase === "failed";
   const missed = target - caught;
-  const fit = Math.min(scale, available / CARD_W);
+  const fit = Math.min(1, available / CARD_W);
   const ui = t(UI);
   const mmss = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
   const counter = `/${target} Imposters`;
 
   return (
     <div ref={root} className={cn("flex w-full justify-center", className)}>
-      <div style={fit ? { zoom: fit } : { width: CARD_W * scale, maxWidth: "100%", aspectRatio: `${CARD_W} / ${CARD_H}`, overflow: "hidden", visibility: "hidden" }}>
+      <div style={fit ? { zoom: fit } : { width: CARD_W, maxWidth: "100%", aspectRatio: `${CARD_W} / ${CARD_H}`, overflow: "hidden", visibility: "hidden" }}>
         <Squircle asChild cornerRadius={CARD_RADIUS}>
           <motion.div
             role="group"
-            aria-label={copy.title}
+            aria-label={title}
             className="relative"
-            style={{ width: CARD_W, background: surface, color: ink, "--ring": ink } as CSSProperties}
+            style={{ width: CARD_W, background: SURFACE, color: ink, "--ring": ink } as CSSProperties}
             initial={false}
             animate={{ height: failed ? 781 : CARD_H }}
             transition={ui}
@@ -386,9 +349,9 @@ export function ImposterCaptcha({
                   exit={{ opacity: 0, y: -8 }}
                   transition={t({ duration: 0.25 })}
                 >
-                  <h2 style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.1 }}>{failed ? "Challenge failed" : copy.title}</h2>
+                  <h2 style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.1 }}>{failed ? "Challenge failed" : title}</h2>
                   <p className="mt-2" style={{ fontSize: 14, lineHeight: 1.45, width: 405 }}>
-                    {failed ? `You missed ${plural(missed)}. Try again to verify.` : copy.subtitle}
+                    {failed ? `You missed ${plural(missed)}. Try again to verify.` : `${capital(word(target))} people are hiding below. Catch them before the time runs out.`}
                   </p>
                 </motion.div>
               </AnimatePresence>
@@ -399,7 +362,7 @@ export function ImposterCaptcha({
                 className={cn("absolute flex cursor-pointer items-center justify-center rounded-full outline-none", RING)}
                 style={{ left: 490, top: 3.1, width: 40, height: 40 }}
               >
-                <Art src={`${assetPath}/restart-${onLight ? "black" : "white"}.svg`} w={24} h={24} />
+                <Art src={`${ASSETS}/restart-${onLight ? "black" : "white"}.svg`} w={24} h={24} />
               </button>
             </div>
 
@@ -414,7 +377,6 @@ export function ImposterCaptcha({
                 <Key
                   key={i}
                   index={i}
-                  assetPath={assetPath}
                   raised={active === i}
                   carriesImposter={stage === i}
                   collapsed={verified}
@@ -424,7 +386,7 @@ export function ImposterCaptcha({
               ))}
             </motion.div>
 
-            <AnimatePresence>{verified && <CaughtCharacter key="caught" assetPath={assetPath} />}</AnimatePresence>
+            <AnimatePresence>{verified && <CaughtCharacter key="caught" />}</AnimatePresence>
 
             <div className="absolute" style={{ left: 24, bottom: 24, width: 534, height: 127 }}>
               <AnimatePresence>
@@ -443,7 +405,7 @@ export function ImposterCaptcha({
                       <div className="size-full p-px" style={{ background: bannerRing }}>
                         <Squircle asChild cornerRadius={BUTTON_RADIUS - 1}>
                           <div className="flex size-full items-center" style={{ gap: 10, padding: "9px 11px", background: bannerFill }}>
-                            <Art src={`${assetPath}/alert.svg`} w={18} h={18} style={{ filter: onLight ? "invert(1)" : undefined }} />
+                            <Art src={`${ASSETS}/alert.svg`} w={18} h={18} style={{ filter: onLight ? "invert(1)" : undefined }} />
                             <p style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.4 }}>
                               {capital(plural(missed))} {missed === 1 ? "was" : "were"} left behind.
                             </p>
@@ -471,10 +433,10 @@ export function ImposterCaptcha({
                           onRetry?.();
                         }}
                         className={cn("flex size-full cursor-pointer items-center justify-center outline-none focus-visible:[clip-path:none]!", RING)}
-                        style={{ gap: 3.29, padding: "16.452px 19.742px 16.452px 13.161px", background: accent, color: accentInk, fontSize: 19.742, fontWeight: 500 }}
+                        style={{ gap: 3.29, padding: "16.452px 19.742px 16.452px 13.161px", background: ACCENT, color: accentInk, fontSize: 19.742, fontWeight: 500 }}
                       >
-                        {copy.retry}
-                        <Art src={`${assetPath}/restart-${accentInk === "#000000" ? "black" : "white"}.svg`} w={24} h={24} />
+                        Retry
+                        <Art src={`${ASSETS}/restart-${accentInk === "#000000" ? "black" : "white"}.svg`} w={24} h={24} />
                       </button>
                     </Squircle>
                   </motion.div>
@@ -485,12 +447,12 @@ export function ImposterCaptcha({
                 className="absolute flex items-center"
                 style={{ left: 12, top: SLOT_Y, height: 51, gap: 10 }}
                 initial={false}
-                aria-hidden={!(phase === "playing" && timed)}
-                animate={{ opacity: phase === "playing" && timed ? 1 : 0 }}
+                aria-hidden={phase !== "playing"}
+                animate={{ opacity: phase === "playing" ? 1 : 0 }}
                 transition={t({ duration: 0.2 })}
               >
                 <span className="relative" style={{ width: 14, height: 16, filter: onLight ? "invert(1)" : undefined }}>
-                  <Art src={`${assetPath}/stopwatch.svg`} w={15.8} h={17.8} x={-0.9} y={-0.9} />
+                  <Art src={`${ASSETS}/stopwatch.svg`} w={15.8} h={17.8} x={-0.9} y={-0.9} />
                 </span>
                 <span role="timer" aria-label={`${remaining} seconds left`} style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.5 }}>
                   {mmss}
@@ -505,7 +467,7 @@ export function ImposterCaptcha({
                 transition={t({ ...UI, delay: verified ? 0.25 : 0, opacity: { duration: 0.2 } })}
               >
                 <Squircle asChild cornerRadius={BUTTON_RADIUS}>
-                  <div className="flex size-full items-center justify-center" style={{ background: accent, color: accentInk, fontSize: 19.742, fontWeight: 500 }}>
+                  <div className="flex size-full items-center justify-center" style={{ background: ACCENT, color: accentInk, fontSize: 19.742, fontWeight: 500 }}>
                     <AnimatePresence mode="popLayout" initial={false}>
                       {verified ? (
                         <motion.span
@@ -518,8 +480,8 @@ export function ImposterCaptcha({
                           exit={{ opacity: 0 }}
                           transition={t({ type: "spring", stiffness: 400, damping: 20, mass: 0.7, delay: 0.5 })}
                         >
-                          {copy.verified}
-                          <Art src={`${assetPath}/verified.svg`} w={24} h={24} />
+                          Verified
+                          <Art src={`${ASSETS}/verified.svg`} w={24} h={24} />
                         </motion.span>
                       ) : (
                         <motion.span key="count" className="flex whitespace-nowrap" exit={{ opacity: 0, transition: t({ duration: 0.15 }) }}>

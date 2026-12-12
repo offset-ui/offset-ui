@@ -2,7 +2,7 @@
 
 import { createContext, useEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { arrived, collapse } from "./card-transition";
+import { collapse, expand } from "./card-transition";
 import { PAGE } from "./viewer-frame";
 
 export const CloseModal = createContext<(() => void) | null>(null);
@@ -13,11 +13,13 @@ export function Modal({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
+  const opened = useRef(false);
 
   useEffect(() => {
-    dialog.current!.showModal();
-    arrived();
-  }, []);
+    if (opened.current) return;
+    opened.current = true;
+    expand(path, () => dialog.current?.showModal());
+  }, [path]);
 
   const close = () => {
     const element = dialog.current!;
