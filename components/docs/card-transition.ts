@@ -24,20 +24,20 @@ export function expand(href: string, show: () => void) {
 }
 
 export function collapse(href: string, hide: () => void, done: () => void) {
-  if (!document.startViewTransition) {
+  const card = cardFor(href);
+  if (!card || !document.startViewTransition) {
     hide();
     return done();
   }
-  const card = cardFor(href);
   const root = document.documentElement;
   root.dataset.collapsing = "";
   document
     .startViewTransition(() => {
       hide();
-      if (card) card.style.viewTransitionName = "component";
+      card.style.viewTransitionName = "component";
     })
     .finished.then(() => {
-      if (card) card.style.viewTransitionName = "";
+      card.style.viewTransitionName = "";
       delete root.dataset.collapsing;
       done();
     });

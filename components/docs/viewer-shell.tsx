@@ -23,8 +23,7 @@ const SWITCH = "relative h-5 w-9 shrink-0 rounded-full bg-ink/15 transition-colo
 const INPUT = "absolute inset-0 opacity-0";
 const TALL = "h-[calc(100svh-9rem)] min-h-[420px]";
 const LAYOUT = {
-  auto: { frame: "gap-0 lg:gap-1.5 lg:grid-cols-[minmax(0,1fr)_300px]", stage: TALL, panel: "grid-rows-[0fr] max-lg:invisible" },
-  open: { frame: "gap-1.5 lg:grid-cols-[minmax(0,1fr)_300px]", stage: "h-[56svh] min-h-[360px]", panel: "grid-rows-[1fr]" },
+  open: { frame: "gap-1.5 lg:grid-cols-[minmax(0,1fr)_300px]", stage: "h-[56svh] min-h-[360px] lg:h-[calc(100svh-9rem)] lg:min-h-[420px]", panel: "grid-rows-[1fr]" },
   closed: { frame: "gap-0 lg:grid-cols-[minmax(0,1fr)_0px]", stage: TALL, panel: "invisible grid-rows-[0fr]" },
 };
 
@@ -75,10 +74,10 @@ function ControlRow({ name, control, value, onChange }: { name: string; control:
 export function ViewerShell({ slug, name, description, controls, code }: ViewerShellProps) {
   const close = useContext(CloseModal);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Preview");
-  const [panel, setPanel] = useState<keyof typeof LAYOUT>("auto");
+  const [panel, setPanel] = useState<keyof typeof LAYOUT>("open");
   const layout = LAYOUT[panel];
   const [props, setProps] = useState<Record<string, Control["value"]>>({});
-  const back = <Image src="/icons/arrow-left.svg" alt="" width={14} height={14} />;
+  const back = <Image src="/icons/back.svg" alt="" width={16} height={16} />;
 
   return (
     <Squircle asChild cornerRadius={24}>
@@ -120,7 +119,7 @@ export function ViewerShell({ slug, name, description, controls, code }: ViewerS
           {tab === "Code" && <div className="absolute inset-x-1.5 bottom-1.5 top-[70px] space-y-2 overflow-y-auto overscroll-contain motion-safe:animate-[page-enter_0.3s_var(--ease-spring)]">{code}</div>}
           {tab === "Preview" && (
             <div className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-end gap-1.5 lg:gap-2">
-              {panel !== "open" && (
+              {panel === "closed" && (
                 <div className="mr-auto flex min-w-0 items-center gap-1.5 lg:hidden">
                   <span className="flex h-9 min-w-0 items-center rounded-full bg-white px-4 text-sm tracking-[-0.1px]">
                     <span className="truncate">{name}</span>
@@ -132,13 +131,13 @@ export function ViewerShell({ slug, name, description, controls, code }: ViewerS
               )}
               <ShareLink slug={slug} />
               <PostOnX slug={slug} name={name} />
-              {panel !== "open" && <CopyForAi slug={slug} className="size-9 shrink-0 px-0 lg:hidden [&_img]:size-5 [&_span]:sr-only" />}
+              {panel === "closed" && <CopyForAi slug={slug} className="size-9 shrink-0 px-0 lg:hidden [&_img]:size-5 [&_span]:sr-only" />}
             </div>
           )}
         </div>
         <div className={cn("grid min-w-0 overflow-hidden transition-[grid-template-rows,visibility] duration-500 ease-spring motion-reduce:transition-none lg:grid-rows-[1fr]", layout.panel)}>
           <Squircle asChild cornerRadius={20}>
-            <aside className={cn(PANEL, "flex min-h-0 flex-col gap-2 overflow-hidden p-4 transition-[padding] duration-500 ease-spring motion-reduce:transition-none lg:w-[300px] lg:overflow-y-auto", panel !== "open" && "max-lg:py-0")}>
+            <aside className={cn(PANEL, "flex min-h-0 flex-col gap-2 overflow-hidden p-4 transition-[padding] duration-500 ease-spring motion-reduce:transition-none lg:w-[300px] lg:overflow-y-auto", panel === "closed" && "max-lg:py-0")}>
               <div className="flex items-center gap-2.5">
                 <h1 className="flex-1 text-lg font-medium">{name}</h1>
                 <button type="button" aria-label="Hide controls" title="Hide controls" onClick={() => setPanel("closed")} className="rounded-md focus-ring">

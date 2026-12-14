@@ -5,9 +5,8 @@ The Offset UI **component code** is released under the [MIT licence](LICENSE). T
 ## Not covered by the MIT licence
 
 - The Offset UI name.
-- The logo and everything in `public/brand` (logo, wordmark, avatar, social preview).
+- The logo and everything in `public/brand`.
 - The visual design of the documentation website: its layout, styling, illustrations and written content.
-- The headline fonts in `public/fonts`, which belong to their respective owners (see `public/fonts/README.md`).
 
 ## What you can do
 

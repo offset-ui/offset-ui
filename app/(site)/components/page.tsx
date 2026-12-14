@@ -18,7 +18,7 @@ export default function ComponentsIndex() {
   return (
     <>
       <Hero lines={["Every Component,", "ready to touch"]} intro={INTRO} className="min-h-[clamp(400px,58svh,560px)]" />
-      <div className="flex w-full flex-col gap-4 px-5 pb-20 pt-3">
+      <div className="mx-auto flex w-full max-w-[1720px] flex-col gap-4 px-5 pb-20 pt-3 sm:px-9">
         <HomeWall items={NAV} filters />
       </div>
     </>

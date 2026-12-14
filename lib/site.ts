@@ -6,6 +6,7 @@ export const SITE = {
   name: "Offset UI",
   wordmark: "OffsetUI",
   author: "Aditya Arora",
+  handle: "@adityaarora",
   tagline: "Small interactions, big memories.",
   description: "Open-source React components built pixel-for-pixel from Figma, with motion you will remember.",
   host: HOST,

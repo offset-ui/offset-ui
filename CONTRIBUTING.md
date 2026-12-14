@@ -44,7 +44,7 @@ import { Squircle } from "@squircle-js/react";
 ## Keeping the code untangled
 
 - One place per fact: routes in `lib/routes.ts`, links in `lib/site.ts`, the component list in `lib/registry.ts`. Do not repeat paths, URLs or commands by hand.
-- Reuse the shared docs pieces (`NewBadge`, `SmartLink`, `useFlash`, the `focus-ring` utility) before adding a new one.
+- Reuse the shared docs pieces (`SmartLink`, `BackLink`, `CodeBlock`, `useFlash`, `HomeWall`, `HomeCard`, `Hero`, and the `focus-ring`, `button`, `button-primary` and `display-title` utilities) before adding a new one.
 - Delete dead code and unused options in the same change that makes them unused.
 - Comment only what the code cannot say, such as a third-party quirk. Do not restate the code.
 - Card thumbnails are generated: run `npm run thumbnails -- http://localhost:3000` against a running site after adding or changing a demo page, and commit the new `public/thumbnails/<slug>.webp`. It needs Chrome or Edge (set `CHROME` to its path if it is not found).

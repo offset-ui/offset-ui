@@ -1,45 +1,61 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Hero } from "@/components/docs/hero";
-import { HeroTags } from "@/components/docs/hero-tags";
+import { Squircle } from "@squircle-js/react";
+import { Crowd } from "@/components/docs/crowd";
+import { HeroSilk } from "@/components/docs/hero-silk";
 import { HomeFaq } from "@/components/docs/home-faq";
 import { HomeWall } from "@/components/docs/home-wall";
 import { NAV } from "@/lib/registry";
 import { componentsPath } from "@/lib/routes";
+import { SITE } from "@/lib/site";
 
 const AGENTS = ["Claude", "Cursor", "Codex", "Antigravity"];
-const PILL = "inline-flex h-10 items-center rounded-full px-5 text-sm font-medium tracking-[-0.1px] focus-ring-offset";
-
-const INTRO = (
-  <>
-    Original components & Interactions crafted by a <span className="text-ink">designer</span>, each with the prompt and the code to rebuild it in your <span className="text-ink">AI agent</span> of choice.
-  </>
-);
+const HOME_COUNT = 8;
+const RISE = "motion-safe:animate-[rise_0.6s_var(--ease-spring)_backwards]";
 
 export default function Home() {
   return (
     <>
-      <Hero lines={["Make Interfaces people", "want to touch twice"]} intro={INTRO}>
-        <ul aria-label="Works with" className="mt-7 flex gap-2">
-          {AGENTS.map((agent) => (
-            <li key={agent}>
-              <Image src={`/agents/${agent.toLowerCase()}.svg`} alt={agent} width={28} height={28} />
-            </li>
-          ))}
-        </ul>
-        <Link href={componentsPath} className={`${PILL} mt-8 bg-ink text-white transition-opacity hover:opacity-85`}>
-          Browse Components
-        </Link>
-        <HeroTags className="mt-14 max-sm:grid max-sm:grid-cols-2 max-sm:justify-items-center" />
-      </Hero>
-
-      <div className="flex w-full flex-col gap-4 px-5 pb-20 pt-3">
-        <HomeWall items={NAV} />
-        <div className="flex justify-center py-4">
-          <Link href={componentsPath} className={`${PILL} border border-edge text-ink transition-colors hover:bg-ink/[.03]`}>
-            View all
-          </Link>
+      <section className="relative isolate flex min-h-[calc(100svh-108px)] flex-col items-center overflow-hidden px-5 pt-[clamp(64px,14svh,128px)] text-center sm:px-6">
+        <HeroSilk />
+        <h1 className={`display-title max-w-[560px] ${RISE}`}>
+          Make interfaces people want to <em className="font-serif font-normal tracking-[-0.01em]">touch twice.</em>
+        </h1>
+        <p className={`mt-6 max-w-[560px] text-pretty text-base leading-[1.4] text-ink-muted [animation-delay:60ms] ${RISE}`}>
+          Original components &amp; interactions crafted by a <span className="text-ink">designer</span>, each with the prompt and the code to rebuild it in your <span className="text-ink">AI agent</span> of choice.
+        </p>
+        <div className={`mt-8 flex flex-wrap justify-center gap-2 [animation-delay:120ms] ${RISE}`}>
+          <Squircle asChild cornerRadius={12}>
+            <Link href={componentsPath} className="button-primary">
+              Browse components
+            </Link>
+          </Squircle>
+          <Squircle asChild cornerRadius={12}>
+            <a href={SITE.github} target="_blank" rel="noreferrer" className="button bg-tint text-ink hover:bg-tint-hover">
+              <Image aria-hidden src="/icons/github.svg" alt="" width={16} height={16} />
+              Star on GitHub
+            </a>
+          </Squircle>
         </div>
+        <div className={`mt-6 mb-20 flex items-center gap-3 text-sm text-ink-muted [animation-delay:180ms] ${RISE}`}>
+          Copy for AI works with
+          <span className="flex gap-1.5">
+            {AGENTS.map((agent) => (
+              <Image key={agent} src={`/agents/${agent.toLowerCase()}.svg`} alt={agent} width={24} height={24} />
+            ))}
+          </span>
+        </div>
+        <Crowd className="mt-auto -mx-5 h-40 w-screen shrink-0 sm:-mx-6 sm:h-52 md:h-[28svh]" />
+      </section>
+
+      <section aria-label="Components" className="mx-auto flex w-full max-w-[1720px] flex-col items-center gap-8 px-5 pt-16 pb-16 sm:px-9 sm:pt-24">
+        <HomeWall items={NAV.slice(0, HOME_COUNT)} />
+        <Link href={componentsPath} className="flex h-10 items-center rounded-full border border-edge px-5 text-sm font-medium tracking-[-0.1px] text-ink transition-colors hover:bg-tint focus-ring-offset">
+          View all
+        </Link>
+      </section>
+
+      <div className="px-5 pb-20">
         <HomeFaq />
       </div>
     </>

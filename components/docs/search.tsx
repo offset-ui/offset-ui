@@ -7,10 +7,10 @@ import { Squircle } from "@squircle-js/react";
 import type { NavItem } from "@/lib/registry";
 import { componentPath, thumbnailPath } from "@/lib/routes";
 
-const LATEST_COUNT = 4;
+const LATEST_COUNT = 6;
 const LABEL = "text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted";
 
-export function Search({ items, className, pill, children }: { items: NavItem[]; className: string; pill?: boolean; children: ReactNode }) {
+export function Search({ items, className, children }: { items: NavItem[]; className: string; children: ReactNode }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
@@ -54,7 +54,7 @@ export function Search({ items, className, pill, children }: { items: NavItem[];
 
   return (
     <>
-      {pill ? trigger : <Squircle asChild cornerRadius={8}>{trigger}</Squircle>}
+      <Squircle asChild cornerRadius={12}>{trigger}</Squircle>
 
       <dialog
         ref={dialog}
@@ -121,16 +121,16 @@ export function Search({ items, className, pill, children }: { items: NavItem[];
               )}
             </div>
 
-            <ul role="listbox" aria-label={filtering ? "Results" : "Latest components"} className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+            <ul role="listbox" aria-label={filtering ? "Results" : "Latest components"} className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 sm:gap-x-3 sm:gap-y-4">
               {results.map((item, i) => (
                 <li key={item.slug} role="option" aria-selected={i === active}>
-                  <button type="button" onClick={() => go(item.slug)} onMouseEnter={() => setActive(i)} className="group flex w-full flex-col gap-2 rounded-[16px] text-left focus-ring">
-                    <Squircle asChild cornerRadius={16}>
+                  <button type="button" onClick={() => go(item.slug)} onMouseEnter={() => setActive(i)} className="group flex w-full flex-col gap-1.5 rounded-[12px] text-left focus-ring sm:gap-2">
+                    <Squircle asChild cornerRadius={12}>
                       <span className="relative block aspect-square w-full overflow-hidden bg-wash">
                         <Image src={thumbnailPath(item.slug)} alt="" fill unoptimized className="scale-[1.3] object-contain transition-transform duration-300 group-hover:scale-[1.38] motion-reduce:transition-none" />
                       </span>
                     </Squircle>
-                    <span className={`truncate text-sm ${i === active ? "text-ink" : "text-ink-muted"}`}>{item.name}</span>
+                    <span className={`truncate text-xs sm:text-sm ${i === active ? "text-ink" : "text-ink-muted"}`}>{item.name}</span>
                   </button>
                 </li>
               ))}

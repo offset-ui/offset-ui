@@ -30,7 +30,7 @@ export function HomeCard({ slug, name }: { slug: string; name: string }) {
   };
 
   return (
-    <Squircle asChild cornerRadius={24}>
+    <Squircle asChild cornerRadius={12}>
       <div ref={card} onPointerDown={(event) => (pressed.current = event.target)} onClick={openFromBackground} className="group relative size-full bg-wash transition-[scale] duration-500 ease-spring has-[a:active]:scale-[0.985] motion-reduce:transition-none">
         <DemoStage slug={slug} maxScale={0.9} />
         <div data-card-chrome className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">

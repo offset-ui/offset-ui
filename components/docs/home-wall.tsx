@@ -1,23 +1,15 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import type { NavItem } from "@/lib/registry";
 import { FilterMenu } from "./filter-menu";
 import { HomeCard } from "./home-card";
 
-const ROW = 4;
-const GAP = 12;
-const DEFAULT_HEIGHT = 380;
-const HEIGHTS: Record<string, number> = {
-  "knit-image-preview": 420,
-  "hanging-profile-cards": 300,
-  checklist: 300,
-  "grab-toggle": 340,
-  "share-panel": 300,
-  "dynamic-metrics-chart": 460,
-  "imposter-captcha": 500,
-};
+const BIG = "lg:col-span-2 lg:row-span-2";
+const WIDE = "lg:col-span-2";
+const SIZES = [BIG, WIDE, "", "", WIDE, BIG, "", ""];
+const size = (i: number, count: number) => (SIZES[i % SIZES.length] === BIG && count - i < (i % SIZES.length ? 3 : 4) ? WIDE : SIZES[i % SIZES.length]);
 const FEATURED = ["hanging-profile-cards", "imposter-captcha", "isometric-keyboard", "memory-camera"];
 const rank = ({ slug }: NavItem) => (FEATURED.includes(slug) ? FEATURED.indexOf(slug) : FEATURED.length);
 const SORTS: Record<string, (items: NavItem[]) => NavItem[]> = {
@@ -27,56 +19,10 @@ const SORTS: Record<string, (items: NavItem[]) => NavItem[]> = {
   "A–Z": (items) => items.toSorted((a, b) => a.name.localeCompare(b.name)),
 };
 
-const COLUMNS = 3;
-const TAIL = 6;
-const MAX_STRETCH = 80;
-
-function layout(list: NavItem[]) {
-  const spans = list.map(({ slug }) => ((HEIGHTS[slug] ?? DEFAULT_HEIGHT) + GAP) / ROW);
-  const head = Math.max(0, list.length - TAIL);
-  const tail = list.length - head;
-  const columns = new Array<number>(list.length);
-  const base = new Array<number>(COLUMNS).fill(0);
-  for (let i = 0; i < head; i++) {
-    columns[i] = base.indexOf(Math.min(...base));
-    base[columns[i]] += spans[i];
-  }
-
-  let best = { spread: Infinity, code: 0 };
-  for (let code = 0; code < COLUMNS ** tail; code++) {
-    const heights = [...base];
-    for (let t = 0, rest = code; t < tail; t++, rest = Math.floor(rest / COLUMNS)) heights[rest % COLUMNS] += spans[head + t];
-    const used = heights.filter((height) => height > 0);
-    if (used.length < Math.min(list.length, COLUMNS)) continue;
-    const spread = Math.max(...used) - Math.min(...used);
-    if (spread < best.spread) best = { spread, code };
-  }
-  for (let t = 0, rest = best.code; t < tail; t++, rest = Math.floor(rest / COLUMNS)) columns[head + t] = rest % COLUMNS;
-
-  const heights = new Array<number>(COLUMNS).fill(0);
-  const lastIn = new Map<number, number>();
-  columns.forEach((column, i) => {
-    heights[column] += spans[i];
-    lastIn.set(column, i);
-  });
-  const tallest = Math.max(...heights);
-  lastIn.forEach((i, column) => {
-    if (tallest - heights[column] <= MAX_STRETCH) spans[i] += tallest - heights[column];
-  });
-
-  const filled = new Array<number>(COLUMNS).fill(0);
-  return list.map(({ slug }, order) => {
-    const column = columns[order];
-    const row = filled[column] + 1;
-    filled[column] += spans[order];
-    return [slug, { "--col": column + 1, "--row": row, "--span": spans[order], order } as CSSProperties] as const;
-  });
-}
-
 export function HomeWall({ items, filters }: { items: NavItem[]; filters?: boolean }) {
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("Newest");
-  const places = new Map(layout(SORTS[sort](items.filter((item) => category === "All" || item.category === category))));
+  const shown = SORTS[sort](items.filter((item) => category === "All" || item.category === category));
 
   return (
     <MotionConfig reducedMotion="user" transition={{ type: "spring", duration: 0.5, bounce: 0 }}>
@@ -86,23 +32,13 @@ export function HomeWall({ items, filters }: { items: NavItem[]; filters?: boole
           <FilterMenu label="Sort" value={sort} options={Object.keys(SORTS)} onChange={setSort} />
         </div>
       )}
-      <ul className="relative -mb-3 grid auto-rows-[4px] gap-x-3 [reading-flow:grid-rows] md:grid-cols-3">
+      <ul className="grid w-full grid-flow-dense auto-rows-[380px] grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:grid-cols-4">
         <AnimatePresence initial={false} mode="popLayout">
-          {items
-            .filter((item) => places.has(item.slug))
-            .map((item) => (
-              <motion.li
-                key={item.slug}
-                layout="position"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                style={places.get(item.slug)}
-                className="pb-3 [grid-row:span_var(--span)] md:[grid-column-start:var(--col)] md:[grid-row:var(--row)/span_var(--span)]"
-              >
-                <HomeCard slug={item.slug} name={item.name} />
-              </motion.li>
-            ))}
+          {shown.map((item, i) => (
+            <motion.li key={item.slug} layout="position" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} className={size(i, shown.length)}>
+              <HomeCard slug={item.slug} name={item.name} />
+            </motion.li>
+          ))}
         </AnimatePresence>
       </ul>
     </MotionConfig>
