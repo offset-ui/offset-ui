@@ -3,6 +3,7 @@ import { Instrument_Serif, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { HomeHeader } from "@/components/docs/home-header";
 import { Preloader } from "@/components/docs/preloader";
 import { SiteFooter } from "@/components/docs/site-footer";
+import { SmoothScroll } from "@/components/docs/smooth-scroll";
 
 const serif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: "italic" });
 const display = Plus_Jakarta_Sans({ variable: "--font-plus-jakarta", subsets: ["latin"], weight: "600" });
@@ -20,6 +21,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
       </main>
       <SiteFooter />
       <Preloader />
+      <SmoothScroll />
     </div>
   );
 }
