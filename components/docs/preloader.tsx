@@ -103,6 +103,13 @@ export function Preloader() {
     };
   }, []);
 
+  // Once the page has revealed itself, later visits in this session skip the held-back delay.
+  useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(() => (document.documentElement.dataset.intro = "seen"), 2500);
+    return () => clearTimeout(timer);
+  }, [done]);
+
   if (done) return null;
 
   return (

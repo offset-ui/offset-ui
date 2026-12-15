@@ -5,39 +5,42 @@ import { Crowd } from "@/components/docs/crowd";
 import { HeroSilk } from "@/components/docs/hero-silk";
 import { HomeFaq } from "@/components/docs/home-faq";
 import { HomeWall } from "@/components/docs/home-wall";
+import { after, Words } from "@/components/docs/reveal";
 import { NAV } from "@/lib/registry";
 import { componentsPath } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 
 const AGENTS = ["Claude", "Cursor", "Codex", "Antigravity"];
 const HOME_COUNT = 8;
-const RISE = "motion-safe:animate-[rise_0.6s_var(--ease-spring)_backwards]";
 
 export default function Home() {
   return (
     <>
-      <section className="relative isolate flex min-h-[calc(100svh-108px)] flex-col items-center overflow-hidden px-5 pt-[clamp(64px,14svh,128px)] text-center sm:px-6">
+      <section className="relative isolate flex min-h-[calc(100svh-87px)] flex-col items-center overflow-hidden px-5 pt-[clamp(64px,14svh,128px)] text-center sm:px-6">
         <HeroSilk />
-        <h1 className={`display-title max-w-[560px] ${RISE}`}>
-          Make interfaces people want to <em className="font-serif font-normal tracking-[-0.01em]">touch twice.</em>
+        <h1 className="display-title max-w-[560px]">
+          <Words text="Make interfaces people want to" from={0.05} />{" "}
+          <em className="font-serif font-normal tracking-[-0.01em]">
+            <Words text="touch twice." from={0.05 + 5 * 0.045} />
+          </em>
         </h1>
-        <p className={`mt-6 max-w-[560px] text-pretty text-base leading-[1.4] text-ink-muted [animation-delay:60ms] ${RISE}`}>
+        <p style={after(0.4)} className="reveal mt-6 max-w-[560px] text-pretty text-base leading-[1.4] text-ink-muted">
           Original components &amp; interactions crafted by a <span className="text-ink">designer</span>, each with the prompt and the code to rebuild it in your <span className="text-ink">AI agent</span> of choice.
         </p>
-        <div className={`mt-8 flex flex-wrap justify-center gap-2 [animation-delay:120ms] ${RISE}`}>
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
           <Squircle asChild cornerRadius={12}>
             <Link href={componentsPath} className="button-primary">
               Browse components
             </Link>
           </Squircle>
           <Squircle asChild cornerRadius={12}>
-            <a href={SITE.github} target="_blank" rel="noreferrer" className="button bg-tint text-ink hover:bg-tint-hover">
+            <a href={SITE.github} target="_blank" rel="noreferrer" className="button bg-tint text-ink transition-[scale]!">
               <Image aria-hidden src="/icons/github.svg" alt="" width={16} height={16} />
               Star on GitHub
             </a>
           </Squircle>
         </div>
-        <div className={`mt-6 mb-20 flex items-center gap-3 text-sm text-ink-muted [animation-delay:180ms] ${RISE}`}>
+        <div style={after(0.6)} className="reveal mt-6 mb-20 flex items-center gap-3 text-sm text-ink-muted">
           Copy for AI works with
           <span className="flex gap-1.5">
             {AGENTS.map((agent) => (

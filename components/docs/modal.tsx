@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { collapse, expand } from "./card-transition";
 import { PAGE } from "./viewer-frame";
@@ -15,10 +15,11 @@ export function Modal({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opened = useRef(false);
 
-  useEffect(() => {
+  // Opens before the first paint, growing out of the card that was clicked.
+  useLayoutEffect(() => {
     if (opened.current) return;
     opened.current = true;
-    expand(path, () => dialog.current?.showModal());
+    expand(path, dialog.current!);
   }, [path]);
 
   const close = () => {
@@ -32,6 +33,7 @@ export function Modal({ children }: { children: ReactNode }) {
       <dialog
         ref={dialog}
         aria-label="Component"
+        aria-labelledby="viewer-title"
         onCancel={(event) => {
           event.preventDefault();
           close();

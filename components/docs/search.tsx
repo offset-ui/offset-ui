@@ -10,7 +10,7 @@ import { componentPath, thumbnailPath } from "@/lib/routes";
 const LATEST_COUNT = 6;
 const LABEL = "text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted";
 
-export function Search({ items, className, children }: { items: NavItem[]; className: string; children: ReactNode }) {
+export function Search({ items, className, radius = 12, children }: { items: NavItem[]; className: string; radius?: number; children: ReactNode }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
@@ -28,7 +28,8 @@ export function Search({ items, className, children }: { items: NavItem[]; class
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]");
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing && !dialog.current?.open) {
         e.preventDefault();
         dialog.current?.showModal();
       }
@@ -54,7 +55,7 @@ export function Search({ items, className, children }: { items: NavItem[]; class
 
   return (
     <>
-      <Squircle asChild cornerRadius={12}>{trigger}</Squircle>
+      <Squircle asChild cornerRadius={radius}>{trigger}</Squircle>
 
       <dialog
         ref={dialog}

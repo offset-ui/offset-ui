@@ -17,7 +17,6 @@
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --color-stage: var(--stage);
   --color-hairline: var(--hairline);
   --color-ink: var(--ink);
@@ -59,65 +58,70 @@
   @apply button bg-linear-to-t from-ink to-[#424242] text-white hover:opacity-85;
 }
 
-
+/* A card grows into the viewer (and back). The live demo is its own named piece, so the same component travels from
+   the card to its place in the viewer while the grey box grows around it; the viewer's controls appear last. */
+::view-transition-group(component),
+::view-transition-group(demo) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
 ::view-transition-group(component) {
   overflow: clip;
-  border-radius: 28px;
   background: var(--wash);
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 ::view-transition-old(component),
 ::view-transition-new(component) {
   width: 100%;
   height: 100%;
+  mix-blend-mode: normal;
 }
-::view-transition-old(component),
-html[data-collapsing]::view-transition-new(component) {
-  object-fit: none;
-}
-::view-transition-new(component),
-html[data-collapsing]::view-transition-old(component) {
-  object-fit: contain;
-}
-::view-transition-old(component) {
-  animation-duration: 0.2s;
-}
-::view-transition-new(component),
+/* The page around the card changes at once rather than fading. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.35s;
+  animation: none;
 }
 html:not([data-collapsing])::view-transition-group(component) {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+  animation-name: -ua-view-transition-group-anim-component, round-up;
 }
 html:not([data-collapsing])::view-transition-old(component) {
-  animation: card-expand 0.55s cubic-bezier(0.45, 0, 0.15, 1) both;
-  mix-blend-mode: normal;
+  animation: none;
 }
 html:not([data-collapsing])::view-transition-new(component) {
-  animation: viewer-arrive 0.55s ease both;
-  mix-blend-mode: normal;
+  animation: fade-in 0.12s ease-out 0.2s both;
 }
-@keyframes card-expand {
+html[data-collapsing]::view-transition-group(component) {
+  animation-name: -ua-view-transition-group-anim-component, round-down;
+}
+html[data-collapsing]::view-transition-old(component) {
+  animation: fade-out 0.08s linear both;
+}
+html[data-collapsing]::view-transition-new(component) {
+  animation: none;
+}
+@keyframes round-up {
+  from {
+    border-radius: 12px;
+  }
   to {
-    scale: 1.18;
-    object-position: calc(50% - var(--stage-shift)) 50%;
+    border-radius: 24px;
   }
 }
-@keyframes viewer-arrive {
-  0%,
-  60% {
+@keyframes round-down {
+  from {
+    border-radius: 24px;
+  }
+  to {
+    border-radius: 12px;
+  }
+}
+@keyframes fade-in {
+  from {
     opacity: 0;
   }
 }
-:root {
-  --stage-shift: 0px;
-}
-@media (min-width: 1024px) {
-  :root {
-    --stage-shift: 130px;
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -157,6 +161,27 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Page-load reveal: a short rise out of a slight blur. `--d` staggers the elements; `--reveal-base` holds everything back
+   while the first-visit intro is still covering the page. */
+html:not([data-intro="seen"]) {
+  --reveal-base: 1.35s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--reveal-base, 0s) + var(--d, 0s));
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    filter: blur(4px);
   }
 }
 

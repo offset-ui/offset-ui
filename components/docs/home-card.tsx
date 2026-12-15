@@ -24,7 +24,8 @@ export function HomeCard({ slug, name }: { slug: string; name: string }) {
 
   const openFromBackground = ({ target }: MouseEvent) => {
     const element = target as Element;
-    if (target !== pressed.current || element.closest(CONTROLS) || !["auto", "default"].includes(getComputedStyle(element).cursor)) return;
+    const control = element.closest(CONTROLS);
+    if (target !== pressed.current || (control && card.current!.contains(control)) || !["auto", "default"].includes(getComputedStyle(element).cursor)) return;
     remember(card.current!, href);
     router.push(href, { scroll: false });
   };

@@ -112,7 +112,7 @@ export function ViewerShell({ slug, name, description, controls, code }: ViewerS
           <Squircle asChild cornerRadius={22}>
             <div hidden={tab !== "Preview"} className="size-full bg-stage">
               <Tuned value={props}>
-                <DemoStage slug={slug} className="h-[calc(100%-7rem)] translate-y-14" />
+                <DemoStage slug={slug} eager className="h-[calc(100%-7rem)] translate-y-14" />
               </Tuned>
             </div>
           </Squircle>
@@ -139,7 +139,7 @@ export function ViewerShell({ slug, name, description, controls, code }: ViewerS
           <Squircle asChild cornerRadius={20}>
             <aside className={cn(PANEL, "flex min-h-0 flex-col gap-2 overflow-hidden p-4 transition-[padding] duration-500 ease-spring motion-reduce:transition-none lg:w-[300px] lg:overflow-y-auto", panel === "closed" && "max-lg:py-0")}>
               <div className="flex items-center gap-2.5">
-                <h1 className="flex-1 text-lg font-medium">{name}</h1>
+                <h1 id="viewer-title" className="flex-1 text-lg font-medium">{name}</h1>
                 <button type="button" aria-label="Hide controls" title="Hide controls" onClick={() => setPanel("closed")} className="rounded-md focus-ring">
                   <Image src="/icons/panel-collapse.svg" alt="" width={24} height={24} />
                 </button>
