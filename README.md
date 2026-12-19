@@ -23,6 +23,7 @@ Every component is a single file with typed props, sensible defaults, keyboard a
 
 | Component | What it does |
 | --- | --- |
+| Music Orbit | A 3D ring of glass album cards on a pedestal that you drag, flick, scroll or tap, with a player on the front card |
 | Knit Image Loader (Winter Edition) | An image generation loader that knits a cross-stitch fabric, then blurs away to reveal the image |
 | Hanging Profile Cards | Profile cards on a real physics rope that you can drag and swing |
 | Imposter Captcha | A whack-the-imposter verification game with a collapsing-keys reveal |

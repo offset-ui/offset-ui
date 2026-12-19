@@ -4,6 +4,7 @@ type Span = readonly [columns: number, rows: number];
 export type Place = { column: number; row: number; columns: number; rows: number };
 
 const SIZES: Record<string, Span[]> = {
+  "music-orbit": [[2, 2], [2, 1], [4, 2]],
   "knit-image-preview": [[1, 1], [1, 2], [2, 2]],
   "hanging-profile-cards": [[2, 1], [2, 2], [4, 1]],
   "memory-camera": [[2, 1], [3, 1], [2, 2], [4, 1]],

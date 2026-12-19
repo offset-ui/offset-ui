@@ -21,6 +21,23 @@ export type NavItem = Pick<ComponentEntry, "slug" | "name" | "description" | "ca
 
 const ENTRIES: Entry[] = [
   {
+    slug: "music-orbit",
+    controls: { autoplay: { value: true }, speed: { value: 6, min: 0, max: 30, step: 1 }, interactive: { value: true } },
+    category: "Playful",
+    name: "Music Orbit",
+    description: "A music collection standing on a round white pedestal. Glass album cards turn like a Rolodex, and the one at the front swings round as a liquid glass player rises over its cover. Drag, flick, scroll or tap to spin it, and it snaps to the nearest album.",
+    propDocs: {
+      autoplay: "Turns the collection slowly on its own. It pauses while you interact or a track is playing, and resumes after three seconds.",
+      speed: "How fast it turns on its own, in degrees per second. A negative number turns it the other way.",
+      interactive: "Set to false to show it as a display piece that ignores the pointer, keyboard and screen readers.",
+      className: "Extra classes for the whole component, for example to set a maximum width.",
+    },
+    usage: `import { MusicOrbit } from "@/components/ui/music-orbit";
+
+<MusicOrbit autoplay speed={6} />`,
+    notes: ["The player is UI only and makes no sound. Edit the ALBUMS list at the top of the file to use your own music; art takes any CSS background, including url(/cover.jpg) center / cover.", "To play real audio, start and stop it in toggle and pass its current time to showProgress.", "Vertical scrolling turns the orbit only after you click or focus it, so the page never gets stuck."],
+  },
+  {
     slug: "knit-image-preview",
     controls: { status: { value: "generating", options: ["generating", "completed", "error", "idle"] }, progress: { value: 0, min: 0, max: 100, step: 1 }, aspectRatio: { value: "1:1", options: ["1:1", "3:4", "9:16"] }, yarn: { value: "#c4342a", swatches: ["#c4342a","#1f6f54","#27509b","#6d3f8f"] } },
     category: "Playful",
